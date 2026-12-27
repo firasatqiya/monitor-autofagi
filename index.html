@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Autofagi Ramadhan 1448 H</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#F5F7F5',
+              dark: '#0B1210',
+            },
+            card: {
+              light: '#FFFFFF',
+              dark: '#111C18',
+            },
+            brand: {
+              deep: '#0F5132',
+              emerald: '#059669',
+              sage: '#E6F0EB',
+              amber: '#D97706',
+              amberSoft: '#FEF3C7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F5F7F5;
+      color: #14221C;
+    }
+    .dark body {
+      background-color: #0B1210;
+      color: #E5ECE8;
+    }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(5, 150, 105, 0.28); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(5, 150, 105, 0.4); }
+
+    /* Transisi ring SVG */
+    .ring-progress {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+    }
+    /* Animasi denyut lembut untuk penanda aktif */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-soft-pulse {
+      animation: softPulse 2s ease-in-out infinite;
+    }
+    /* Modal backdrop transition */
+    .modal-overlay {
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-[#F5F7F5] dark:bg-[#0B1210] text-slate-900 dark:text-emerald-50 min-h-screen transition-colors duration-300">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/50 modal-overlay">
+    <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/20 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 dark:text-emerald-100/75 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-emerald-100 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">Batal</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pencatatan Kalender Harian -->
+  <div id="calendar-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/50 modal-overlay">
+    <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/20 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="cal-modal-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 mb-1">Badge</span>
+          <h3 id="cal-modal-date" class="text-lg font-bold text-slate-900 dark:text-white">Tanggal</h3>
+        </div>
+        <button onclick="closeCalendarModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-emerald-200/70 mb-2">Status Pelaksanaan</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="cal-status-buttons">
+            <button type="button" data-status="belum" class="cal-status-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">Belum</button>
+            <button type="button" data-status="selesai" class="cal-status-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">Selesai</button>
+            <button type="button" data-status="parsial" class="cal-status-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">Parsial</button>
+            <button type="button" data-status="terlewat" class="cal-status-btn py-2 px-3 rounded-xl text-xs font-semibold border transition">Terlewat</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cal-modal-hours" class="block text-xs font-semibold text-slate-600 dark:text-emerald-200/80 mb-1">Durasi Puasa Aktual (jam)</label>
+            <input type="number" step="0.5" min="0" max="48" id="cal-modal-hours" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="mis. 14" />
+          </div>
+          <div>
+            <label for="cal-modal-type" class="block text-xs font-semibold text-slate-600 dark:text-emerald-200/80 mb-1">Jenis Hari</label>
+            <select id="cal-modal-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="non-shaum">Non-Shaum</option>
+              <option value="shaum">Shaum</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-emerald-500/20 bg-slate-50/70 dark:bg-white/5 cursor-pointer">
+            <input type="checkbox" id="cal-modal-stretch" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-sm font-medium">Peregangan ringan selesai</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-emerald-500/20 bg-slate-50/70 dark:bg-white/5 cursor-pointer">
+            <input type="checkbox" id="cal-modal-cutoff" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-sm font-medium">Tutup makan pukul 20.00</span>
+          </label>
+        </div>
+
+        <div>
+          <label for="cal-modal-note" class="block text-xs font-semibold text-slate-600 dark:text-emerald-200/80 mb-1">Catatan Singkat</label>
+          <textarea id="cal-modal-note" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Tulis kondisi tubuh, menu sahur/berbuka, atau refleksi..."></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeCalendarModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-emerald-100 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">Batal</button>
+        <button onclick="saveCalendarModal()" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#059669] transition">Simpan Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atur Manual Jam Mulai Puasa -->
+  <div id="manual-fast-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/50 modal-overlay">
+    <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/20 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Atur Manual Waktu Mulai Puasa</h3>
+      <p class="text-xs text-slate-500 dark:text-emerald-200/70 mb-4">Sesuaikan tanggal & jam mulai makan terakhir / sahur (WIB).</p>
+      <div class="space-y-3">
+        <div>
+          <label for="manual-fast-input" class="block text-xs font-semibold mb-1">Tanggal & Jam Mulai (WIB)</label>
+          <input type="datetime-local" id="manual-fast-input" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeManualFastModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">Batal</button>
+        <button onclick="applyManualFastStart()" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-[#0F5132] hover:bg-[#059669] transition">Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layout Utama: Sidebar Desktop + Konten -->
+  <div class="flex min-h-screen">
+    <!-- Sidebar Desktop -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-white dark:bg-[#111C18] border-r border-emerald-900/10 dark:border-emerald-500/15 sticky top-0 h-screen p-5 justify-between">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center gap-3 mb-7">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0F5132] to-[#059669] text-white flex items-center justify-center shadow-md shadow-emerald-900/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-tight text-[#0F5132] dark:text-emerald-300 leading-tight">Autofagi Ramadhan</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-emerald-200/60">1448 H • Acuan WIB Bandung</div>
+          </div>
+        </div>
+
+        <!-- Menu Navigasi Desktop -->
+        <nav class="space-y-1.5" aria-label="Navigasi Utama">
+          <button data-tab="dasbor" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <span>Dasbor</span>
+          </button>
+          <button data-tab="peta" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>Peta Jalan</span>
+          </button>
+          <button data-tab="jadwal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span>Jadwal & Checklist</span>
+          </button>
+          <button data-tab="peregangan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l4 1 3 1 3-1 4-1m-7 2v5l-3 4m3-4l3 4"/></svg>
+            <span>Peregangan 10 Menit</span>
+          </button>
+          <button data-tab="nutrisi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <span>Nutrisi & Evaluasi</span>
+          </button>
+        </nav>
+
+        <!-- Ringkasan Ramadhan Mini di Sidebar -->
+        <div class="mt-7 p-4 rounded-2xl bg-gradient-to-br from-[#0F5132]/10 to-amber-500/10 dark:from-emerald-900/40 dark:to-amber-900/20 border border-emerald-900/10 dark:border-emerald-500/20">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#0F5132] dark:text-emerald-300">Menuju Ramadhan 1448 H</div>
+          <div id="sidebar-countdown" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">-- Hari</div>
+          <div class="text-[11px] text-slate-600 dark:text-emerald-100/70 mt-0.5">Estimasi 8 Februari 2027</div>
+        </div>
+      </div>
+
+      <!-- Kontrol Tema & Data -->
+      <div class="space-y-2 pt-4 border-t border-emerald-900/10 dark:border-emerald-500/15">
+        <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition">
+          <span class="flex items-center gap-2">
+            <span id="theme-icon-desktop">🌙</span>
+            <span id="theme-label-desktop">Mode Gelap</span>
+          </span>
+          <span class="text-[10px] opacity-60">Ubah</span>
+        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="exportDataJSON()" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-[#0F5132] dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition" title="Ekspor JSON">Ekspor</button>
+          <label class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-emerald-100 hover:bg-slate-200 dark:hover:bg-white/15 transition text-center cursor-pointer" title="Impor JSON">
+            Impor
+            <input type="file" accept=".json,application/json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+          <button onclick="confirmResetData()" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition" title="Reset Data">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <main class="flex-1 min-w-0 pb-24 md:pb-8">
+      <!-- Top Bar Mobile -->
+      <header class="md:hidden sticky top-0 z-40 bg-white/90 dark:bg-[#111C18]/90 backdrop-blur-md border-b border-emerald-900/10 dark:border-emerald-500/15 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0F5132] to-[#059669] text-white flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-[#0F5132] dark:text-emerald-300 leading-none">Autofagi Ramadhan</div>
+            <div class="text-[10px] text-slate-500 dark:text-emerald-200/60 mt-0.5">1448 H • WIB Bandung</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportDataJSON()" class="p-2 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-emerald-200 text-xs" title="Ekspor JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          </button>
+          <label class="p-2 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-emerald-200 text-xs cursor-pointer" title="Impor JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+            <input type="file" accept=".json,application/json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+          <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-emerald-200" aria-label="Ganti Tema">
+            <span id="theme-icon-mobile">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
+
+        <!-- ==================== TAB 1: DASBOR ==================== -->
+        <section id="tab-dasbor" class="tab-panel space-y-6">
+          <!-- Header Ringkas -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span id="dash-phase-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0F5132]/10 text-[#0F5132] dark:bg-emerald-500/20 dark:text-emerald-300">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-soft-pulse"></span>
+                  Persiapan Awal
+                </span>
+                <span id="dash-date-wib" class="text-xs font-medium text-slate-500 dark:text-emerald-200/70">Memuat tanggal WIB...</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Pembiasaan Autofagi Ramadhan
+              </h1>
+              <p class="text-sm text-slate-600 dark:text-emerald-100/75 mt-1">
+                Hitung mundur menuju <strong class="text-amber-600 dark:text-amber-400">Estimasi 1 Ramadhan 1448 H (8 Feb 2027)</strong>:
+                <span id="dash-countdown-live" class="font-bold text-slate-900 dark:text-white">-- hari -- jam -- menit</span>
+              </p>
+            </div>
+            <!-- 3 Mini Statistik -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+              <div class="p-3 sm:px-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/25 border border-emerald-900/10 dark:border-emerald-500/20 text-center">
+                <div id="stat-streak" class="text-xl sm:text-2xl font-extrabold text-[#0F5132] dark:text-emerald-300">0</div>
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-emerald-100/70">Streak Hari</div>
+              </div>
+              <div class="p-3 sm:px-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-center">
+                <div id="stat-logged" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-emerald-100/70">Hari Tercatat</div>
+              </div>
+              <div class="p-3 sm:px-4 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-500/25 text-center">
+                <div id="stat-readiness" class="text-xl sm:text-2xl font-extrabold text-amber-700 dark:text-amber-400">0%</div>
+                <div class="text-[10px] sm:text-[11px] font-semibold text-amber-800/80 dark:text-amber-200/80">Kesiapan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid Utama: Timer Puasa + Aksi Cepat -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Timer Puasa Real-Time -->
+            <div class="lg:col-span-7 bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900 dark:text-white">Timer Puasa & Jendela Makan</h2>
+                  <p class="text-xs text-slate-500 dark:text-emerald-200/65">Pilih target durasi sesuai fase pembiasaan Anda.</p>
+                </div>
+                <span id="timer-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-emerald-200">
+                  Belum Berjalan
+                </span>
+              </div>
+
+              <!-- Pilihan Mode Target -->
+              <div class="flex flex-wrap gap-1.5 mb-5" id="target-mode-buttons">
+                <button data-target="12" class="target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">12 Jam</button>
+                <button data-target="14" class="target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">14 Jam</button>
+                <button data-target="16" class="target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">16 Jam</button>
+                <button data-target="18" class="target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">18 Jam</button>
+                <button data-target="13.5" class="target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Mode Shaum (13,5j)</button>
+              </div>
+
+              <!-- Circular SVG Ring -->
+              <div class="flex flex-col sm:flex-row items-center gap-6 my-2">
+                <div class="relative w-52 h-52 sm:w-56 sm:h-56 shrink-0 flex items-center justify-center">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+                    <circle cx="110" cy="110" r="96" stroke-width="14" fill="none" class="stroke-emerald-100 dark:stroke-white/10" />
+                    <circle id="timer-ring-circle" cx="110" cy="110" r="96" stroke-width="14" fill="none" stroke-linecap="round"
+                      stroke="#059669" class="ring-progress"
+                      stroke-dasharray="603.185" stroke-dashoffset="603.185" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-emerald-200/60">Durasi Berjalan</span>
+                    <span id="timer-elapsed-text" class="text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white mt-0.5">00:00:00</span>
+                    <span id="timer-percent-text" class="text-xs font-bold text-[#059669] dark:text-emerald-400 mt-1">0% dari target</span>
+                  </div>
+                </div>
+
+                <!-- Info Detail Timer -->
+                <div class="flex-1 w-full space-y-3">
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-slate-500 dark:text-emerald-200/70">Fase Metabolik Saat Ini</span>
+                      <span id="metabolic-badge" class="font-bold text-[#0F5132] dark:text-emerald-300">Siap Mulai</span>
+                    </div>
+                    <div id="metabolic-desc" class="text-sm font-semibold text-slate-800 dark:text-white mt-1">Mulai timer setelah makan malam terakhir atau sahur.</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                      <div class="text-slate-500 dark:text-emerald-200/60">Sisa Menuju Target</div>
+                      <div id="timer-remaining-text" class="text-sm font-bold tabular-nums text-slate-900 dark:text-white mt-0.5">--:--:--</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                      <div class="text-slate-500 dark:text-emerald-200/60">Estimasi Selesai</div>
+                      <div id="timer-eta-text" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">--:-- WIB</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Skala Fase Metabolik Mini -->
+              <div class="grid grid-cols-5 gap-1.5 mt-4 text-[10px] font-semibold">
+                <div data-zone="0" class="zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500">0–4j<br/>Insulin</div>
+                <div data-zone="1" class="zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500">4–10j<br/>Glikogen</div>
+                <div data-zone="2" class="zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500">10–14j<br/>Ketosis</div>
+                <div data-zone="3" class="zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500">14–16j<br/>AMPK</div>
+                <div data-zone="4" class="zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500">16+j<br/>Autofagi</div>
+              </div>
+
+              <!-- Tombol Kontrol Timer -->
+              <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-white/10">
+                <button id="btn-toggle-fast" onclick="toggleFastTimer()" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition shadow-sm">
+                  Mulai Puasa
+                </button>
+                <button onclick="openManualFastModal()" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">
+                  Atur Manual
+                </button>
+                <button onclick="setPresetFast(20, 0)" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-[#0F5132] dark:text-emerald-300 hover:bg-emerald-100 transition">
+                  Tutup Makan 20.00 WIB
+                </button>
+                <button onclick="setPresetFast(4, 5)" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 transition">
+                  Selesai Sahur 04.05 WIB
+                </button>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Aksi Cepat Hari Ini -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <!-- Hidrasi & Elektrolit Tracker -->
+              <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Hidrasi & Elektrolit</h3>
+                    <p class="text-xs text-slate-500 dark:text-emerald-200/65">Target 8 gelas (2.000 ml) saat jendela minum</p>
+                  </div>
+                  <div class="text-right">
+                    <span id="water-count-text" class="text-xl font-extrabold text-sky-600 dark:text-sky-400">0/8</span>
+                    <div id="water-ml-text" class="text-[11px] font-medium text-slate-500">0 ml</div>
+                  </div>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden mb-3">
+                  <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <button onclick="changeWater(-1)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">− 1 Gelas</button>
+                  <button onclick="changeWater(1)" class="flex-1 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition">+ 1 Gelas (250 ml)</button>
+                </div>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-900/10 dark:border-emerald-500/20 cursor-pointer">
+                  <input type="checkbox" id="sea-salt-check" onchange="toggleSeaSalt()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-xs font-medium text-slate-700 dark:text-emerald-100">Tambahkan sejumput garam laut (<em>sea salt</em>) saat sahur/pagi</span>
+                </label>
+              </div>
+
+              <!-- Status Peregangan Hari Ini -->
+              <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">Peregangan Hari Ini</h3>
+                  <span id="dash-stretch-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-emerald-200">Belum</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-emerald-100/75 mb-3">
+                  8 gerakan ringan selama 10 menit untuk menjaga sirkulasi & membantu transisi menuju fase puncak autofagi sore hari.
+                </p>
+                <button onclick="switchTab('peregangan')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-[#059669] hover:bg-[#0F5132] transition flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  Mulai Peregangan 10 Menit
+                </button>
+              </div>
+
+              <!-- Ringkasan Checklist Aktif -->
+              <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">Checklist Aktif</h3>
+                  <span id="dash-checklist-count" class="text-sm font-extrabold text-[#0F5132] dark:text-emerald-300">0/7 Selesai</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden mb-3">
+                  <div id="dash-checklist-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <button onclick="switchTab('jadwal')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-[#0F5132] dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
+                  Buka Jadwal & Checklist Harian →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik Tren Durasi Puasa 7 Hari Terakhir -->
+          <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tren Durasi Puasa (7 Hari Terakhir)</h2>
+                <p class="text-xs text-slate-500 dark:text-emerald-200/65">Perbandingan realisasi harian dengan garis target durasi fase aktif.</p>
+              </div>
+              <span id="chart-target-label" class="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-3 py-1 rounded-full self-start sm:self-auto">
+                Target: 14 jam
+              </span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="fasting-trend-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: PETA JALAN ==================== -->
+        <section id="tab-peta" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Peta Jalan Pembiasaan Autofagi</h1>
+              <p class="text-sm text-slate-600 dark:text-emerald-100/75">6 pekan pra-Ramadhan & 4 pekan implementasi penuh di bulan Ramadhan 1448 H.</p>
+            </div>
+            <!-- Switcher Pra-Ramadhan / Ramadhan -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-white/10 self-start">
+              <button onclick="switchRoadmapView('pra')" id="btn-rm-pra" class="px-4 py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-[#0F5132] text-[#0F5132] dark:text-white shadow-sm">
+                Pra-Ramadhan
+              </button>
+              <button onclick="switchRoadmapView('ramadhan')" id="btn-rm-ramadhan" class="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-emerald-200">
+                Bulan Ramadhan
+              </button>
+            </div>
+          </div>
+
+          <!-- View Pra-Ramadhan -->
+          <div id="roadmap-pra-view" class="space-y-6">
+            <!-- 3 Kartu Fase Accordion -->
+            <div id="phases-container" class="space-y-3"></div>
+
+            <!-- Kalender Interaktif -->
+            <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900 dark:text-white">Kalender Pelaksanaan Interaktif</h2>
+                  <p class="text-xs text-slate-500 dark:text-emerald-200/65">27 Des 2026 – 9 Feb 2027 • Klik tanggal untuk mencatat status harian.</p>
+                </div>
+                <!-- Legenda Warna -->
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-white/15"></span> Belum</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500"></span> Selesai</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400"></span> Parsial</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-400"></span> Terlewat</span>
+                </div>
+              </div>
+              <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- View Bulan Ramadhan -->
+          <div id="roadmap-ramadhan-view" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="ramadhan-weeks-container"></div>
+
+            <!-- Ringkasan Siklus 24 Jam Double-Window Optimization -->
+            <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Siklus 24 Jam — <em>Double-Window Optimization</em></h2>
+              <p class="text-xs text-slate-500 dark:text-emerald-200/65 mb-4">Acuan waktu wilayah Bandung/Jawa Barat (WIB) untuk mengoptimalkan ketenangan insulin & autofagi selama Ramadhan.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-900/10 dark:border-emerald-500/20">
+                  <div class="font-extrabold text-[#0F5132] dark:text-emerald-300">03.30 – 04.15 WIB</div>
+                  <div class="font-bold mt-1">Sahur Rendah Insulin</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Protein tinggi, lemak sehat & serat. Hindari nasi putih/gula.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                  <div class="font-extrabold text-slate-700 dark:text-emerald-200">04.30 – 12.00 WIB</div>
+                  <div class="font-bold mt-1">Transisi Glikogen</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Tubuh menggunakan cadangan glikogen hati.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-500/20">
+                  <div class="font-extrabold text-sky-800 dark:text-sky-300">12.00 – 16.30 WIB</div>
+                  <div class="font-bold mt-1">Aktivasi Awal Autofagi</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Insulin basal, jalur AMPK mulai aktif & ketosis ringan.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-500/30">
+                  <div class="font-extrabold text-amber-800 dark:text-amber-300">16.30 – 17.30 WIB</div>
+                  <div class="font-bold mt-1">Golden Hour</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Jalan santai / peregangan ringan mendorong puncak autofagi.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-900/10 dark:border-emerald-500/20">
+                  <div class="font-extrabold text-[#0F5132] dark:text-emerald-300">18.00 – 18.30 WIB</div>
+                  <div class="font-bold mt-1">Gentle Re-feeding</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Air putih + 1–3 kurma, jeda shalat Maghrib.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                  <div class="font-extrabold text-slate-700 dark:text-emerald-200">18.30 – 20.00 WIB</div>
+                  <div class="font-bold mt-1">Makan Utama & Hidrasi</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Protein, sayuran besar, karbo kompleks moderat & air bertahap.</p>
+                </div>
+                <div class="sm:col-span-2 p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-500/20">
+                  <div class="font-extrabold text-indigo-800 dark:text-indigo-300">20.00 – 03.30 WIB (~7,5 Jam)</div>
+                  <div class="font-bold mt-1">Overnight Fast (Puasa Malam)</div>
+                  <p class="text-slate-600 dark:text-emerald-100/70 mt-0.5">Stop seluruh kalori. Hanya air putih atau teh herbal tawar hingga sahur.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: JADWAL & CHECKLIST ==================== -->
+        <section id="tab-jadwal" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Jadwal & Checklist Harian</h1>
+              <p class="text-sm text-slate-600 dark:text-emerald-100/75">Acuan waktu shalat wilayah Bandung/Jawa Barat (WIB). Blok waktu aktif disorot otomatis.</p>
+            </div>
+            <button onclick="resetScheduleChecks()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition self-start sm:self-auto">
+              Reset Centang Jadwal
+            </button>
+          </div>
+
+          <!-- Pemilih Template Jadwal -->
+          <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap gap-2" id="schedule-template-buttons">
+              <button data-tpl="ahad27" class="tpl-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition">Ahad 27 Des (Persiapan Malam)</button>
+              <button data-tpl="senin28" class="tpl-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition">Senin 28 Des (Shaum & Autofagi)</button>
+              <button data-tpl="nonshaum" class="tpl-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition">Hari Non-Shaum (Fase 1 / 16:8)</button>
+              <button data-tpl="ramadhan" class="tpl-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition">Simulasi & Harian Ramadhan</button>
+            </div>
+
+            <!-- Toggle Sub-mode Non-Shaum -->
+            <div id="nonshaum-submode" class="hidden flex items-center gap-2 text-xs">
+              <span class="font-semibold text-slate-500 dark:text-emerald-200/70">Mode Non-Shaum:</span>
+              <button onclick="setNonShaumMode('fase1')" id="btn-ns-fase1" class="px-3 py-1 rounded-lg font-bold border transition">Fase 1 (Sarapan 08.00)</button>
+              <button onclick="setNonShaumMode('fase2')" id="btn-ns-fase2" class="px-3 py-1 rounded-lg font-bold border transition">Fase 2 (16:8 / Makan 12.00)</button>
+            </div>
+
+            <!-- Daftar Baris Jadwal -->
+            <div id="schedule-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Checklist Persiapan Hari Pertama -->
+          <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Checklist Persiapan Hari Pertama</h2>
+                <p class="text-xs text-slate-500 dark:text-emerald-200/65">Kick-off Senin, 28 Desember 2026 (dimulai Ahad malam 27 Des).</p>
+              </div>
+              <span id="checklist-progress-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-[#0F5132] dark:text-emerald-300 self-start">0/7 Selesai</span>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div class="flex flex-wrap gap-1.5 mb-4" id="checklist-filters">
+              <button data-cat="Semua" class="cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">Semua</button>
+              <button data-cat="Minggu Malam (27 Des)" class="cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">Minggu Malam (27 Des)</button>
+              <button data-cat="Senin Sahur (28 Des)" class="cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">Senin Sahur (28 Des)</button>
+              <button data-cat="Senin Berbuka (28 Des)" class="cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">Senin Berbuka (28 Des)</button>
+            </div>
+
+            <!-- Item Checklist -->
+            <div id="checklist-items-container" class="space-y-2 mb-5"></div>
+
+            <!-- Form Tambah Item Kustom -->
+            <form onsubmit="addCustomChecklistItem(event)" class="flex flex-col sm:flex-row gap-2 pt-4 border-t border-slate-100 dark:border-white/10">
+              <input type="text" id="new-checklist-text" placeholder="Tambah item checklist kustom..." required class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="new-checklist-cat" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-xs font-semibold">
+                <option value="Minggu Malam (27 Des)">Minggu Malam (27 Des)</option>
+                <option value="Senin Sahur (28 Des)">Senin Sahur (28 Des)</option>
+                <option value="Senin Berbuka (28 Des)">Senin Berbuka (28 Des)</option>
+              </select>
+              <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition">Tambah</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: PEREGANGAN 10 MENIT ==================== -->
+        <section id="tab-peregangan" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Peregangan Ringan 10 Menit</h1>
+              <p class="text-sm text-slate-600 dark:text-emerald-100/75">Ramah pemula & aman dilakukan saat berpuasa sore menjelang Maghrib.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleStretchSound()" id="btn-stretch-sound" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition">
+                🔊 Suara: Aktif
+              </button>
+              <button onclick="markStretchDoneToday()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#059669] hover:bg-[#0F5132] transition shadow-sm">
+                ✓ Tandai Selesai Hari Ini
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Player Utama -->
+            <div class="lg:col-span-7 bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+              <!-- Total Progress -->
+              <div class="mb-4">
+                <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-emerald-200/70 mb-1.5">
+                  <span id="stretch-step-label">Gerakan 1 dari 8</span>
+                  <span id="stretch-total-time">Total: 00:00 / 10:00</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                  <div id="stretch-total-bar" class="h-full bg-gradient-to-r from-[#0F5132] to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Visual SVG Panduan Postur -->
+              <div class="relative rounded-2xl bg-gradient-to-b from-emerald-50/80 to-slate-50 dark:from-emerald-950/40 dark:to-[#0B1210] border border-emerald-900/10 dark:border-emerald-500/20 p-6 flex flex-col items-center justify-center min-h-[240px]">
+                <span id="stretch-side-indicator" class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hidden">
+                  Sisi Kanan
+                </span>
+                <div id="stretch-svg-container" class="w-48 h-48 flex items-center justify-center"></div>
+                <h2 id="stretch-current-title" class="text-xl font-extrabold text-slate-900 dark:text-white text-center mt-2">Peregangan Leher</h2>
+                <p id="stretch-current-desc" class="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/80 text-center max-w-md mt-1"></p>
+              </div>
+
+              <!-- Countdown Besar & Kontrol -->
+              <div class="mt-5 flex flex-col items-center">
+                <div id="stretch-timer-display" class="text-5xl font-extrabold tabular-nums text-[#0F5132] dark:text-emerald-300 tracking-tight">01:00</div>
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-4 w-full">
+                  <button onclick="prevStretch()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition">← Sebelumnya</button>
+                  <button onclick="toggleStretchPlay()" id="btn-stretch-play" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition min-w-[120px]">▶ Putar</button>
+                  <button onclick="nextStretch()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition">Berikutnya →</button>
+                  <button onclick="repeatStretch()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 transition">↻ Ulangi</button>
+                  <button onclick="resetStretchSession()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 transition">Reset Sesi</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daftar 8 Gerakan -->
+            <div class="lg:col-span-5 bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">Urutan 8 Gerakan (Klik untuk Lompat)</h3>
+              <div id="stretch-playlist" class="space-y-2 max-h-[470px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Referensi Video YouTube -->
+          <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Referensi Video Tutorial YouTube</h2>
+            <p class="text-xs text-slate-500 dark:text-emerald-200/65 mb-4">Tautan dibuka di tab baru untuk panduan <em>follow-along</em>.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <a href="http://www.youtube.com/watch?v=pi5WhX24uS4" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-slate-200 dark:border-emerald-500/20 hover:border-emerald-500 dark:hover:border-emerald-400 bg-slate-50/60 dark:bg-white/5 transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 font-bold">▶</div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#059669] transition">Jarang Olahraga? Lakukan 10 Menit Stretching Full Body ini!</div>
+                  <div class="text-xs text-slate-500 dark:text-emerald-200/70 mt-1">SKWAD Fitness • ±11 menit • Bahasa Indonesia</div>
+                </div>
+              </a>
+              <a href="http://www.youtube.com/watch?v=gfuDLGKaIdg" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-slate-200 dark:border-emerald-500/20 hover:border-emerald-500 dark:hover:border-emerald-400 bg-slate-50/60 dark:bg-white/5 transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 font-bold">▶</div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#059669] transition">10 Menit Stretching Pagi - Badan Relax Siap Aktifitas (Pemula)</div>
+                  <div class="text-xs text-slate-500 dark:text-emerald-200/70 mt-1">Eh Olahraga Yuk • ±11 menit • Bahasa Indonesia</div>
+                </div>
+              </a>
+              <a href="http://www.youtube.com/watch?v=o_uiKoLIfdw" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-slate-200 dark:border-emerald-500/20 hover:border-emerald-500 dark:hover:border-emerald-400 bg-slate-50/60 dark:bg-white/5 transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 font-bold">▶</div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#059669] transition">10 Menit Yoga Pagi - Meregangkan Tubuh</div>
+                  <div class="text-xs text-slate-500 dark:text-emerald-200/70 mt-1">Leona Leonora • ±11 menit • Bahasa Indonesia</div>
+                </div>
+              </a>
+              <a href="http://www.youtube.com/watch?v=COO2S7lPBzA" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-slate-200 dark:border-emerald-500/20 hover:border-emerald-500 dark:hover:border-emerald-400 bg-slate-50/60 dark:bg-white/5 transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 font-bold">▶</div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#059669] transition">10 Minute Total Body Stretch! [Daily Flexibility Routine for Beginners]</div>
+                  <div class="text-xs text-slate-500 dark:text-emerald-200/70 mt-1">Tone and Tighten • ±10 menit • Bahasa Inggris (fisioterapis)</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: NUTRISI & EVALUASI ==================== -->
+        <section id="tab-nutrisi" class="tab-panel hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Nutrisi, Minuman & Evaluasi Harian</h1>
+            <p class="text-sm text-slate-600 dark:text-emerald-100/75">Panduan menu sahur/berbuka rendah lonjakan insulin, daftar belanja, serta log evaluasi kondisi tubuh.</p>
+          </div>
+
+          <!-- Menu Sahur & Berbuka -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Menu Sahur Rendah Insulin</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-[#0F5132] dark:text-emerald-300">Protein & Lemak</span>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-[#0F5132] dark:text-emerald-300">Opsi A (Ideal)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">2–3 butir telur + ½ buah alpukat + tumis bayam/brokoli.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-[#0F5132] dark:text-emerald-300">Opsi B (Praktis)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">Greek yogurt plain + segenggam kacang almond/walnut + 1 sdt chia seeds.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-[#0F5132] dark:text-emerald-300">Opsi C (Hangat)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">Ikan/ayam panggang + tempe/tahu + sayur kukus.</div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-500/25 text-xs text-amber-900 dark:text-amber-200">
+                <strong>Catatan:</strong> Hindari nasi putih, roti putih, dan teh manis saat sahur agar insulin tidak melonjak pagi hari.
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Menu Berbuka <em>Gentle Re-feeding</em></h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Bertahap</span>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-amber-700 dark:text-amber-400">Tahap 1 (Saat Maghrib)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">Air putih + 1–3 kurma atau air kelapa murni tanpa gula. Jeda 15–20 menit sambil shalat Maghrib.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-amber-700 dark:text-amber-400">Tahap 2 (Makan Utama)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">Protein (ikan/ayam/daging) + karbo kompleks moderat ~25% (nasi merah/hitam/ubi/kentang) + porsi besar serat/sayur.</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+                  <div class="font-bold text-amber-700 dark:text-amber-400">Tahap 3 (Opsional)</div>
+                  <div class="text-xs text-slate-600 dark:text-emerald-100/80 mt-0.5">Buah rendah glikemik sebelum pukul 20.00: beri, apel, atau pir.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panduan Minuman Puasa Bersih -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-500/25 rounded-2xl p-5">
+              <h3 class="text-base font-bold text-[#0F5132] dark:text-emerald-300 mb-3">✓ Diperbolehkan (Aman Autofagi)</h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-emerald-100/85">
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span> <span><strong>Air putih</strong> (+ sejumput <em>sea salt</em> bila perlu elektrolit)</span></li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span> <span><strong>Kopi hitam tawar</strong> (tanpa gula, susu, atau krimer)</span></li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span> <span><strong>Teh hijau / teh tawar</strong> tanpa pemanis</span></li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span> <span><strong>Air perasan sedikit lemon</strong> (opsional)</span></li>
+              </ul>
+            </div>
+            <div class="bg-rose-50/70 dark:bg-rose-950/25 border border-rose-500/25 rounded-2xl p-5">
+              <h3 class="text-base font-bold text-rose-800 dark:text-rose-300 mb-3">✕ Dihindari (Membatalkan Autofagi)</h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-rose-100/85">
+                <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span> <span><strong>Susu & krimer</strong> (memicu insulin & jalur mTOR)</span></li>
+                <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span> <span><strong>Minuman diet / zero calorie</strong> (pemanis buatan tertentu)</span></li>
+                <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span> <span><strong>Sari buah / juice</strong> (kaya fruktosa)</span></li>
+                <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span> <span><strong>Minuman berenergi</strong> & sirup manis</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Daftar Belanja Mingguan Interaktif -->
+          <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daftar Belanja Mingguan</h2>
+                <p class="text-xs text-slate-500 dark:text-emerald-200/65">Centang bahan yang sudah tersedia di dapur.</p>
+              </div>
+              <span id="shopping-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10">0/13</span>
+            </div>
+            <div id="shopping-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-4"></div>
+            <form onsubmit="addShoppingItem(event)" class="flex gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
+              <input type="text" id="new-shopping-input" placeholder="Tambah bahan belanja..." required class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition">Tambah</button>
+            </form>
+          </div>
+
+          <!-- Log Evaluasi Harian -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm space-y-4">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Log Evaluasi Harian</h2>
+              <form onsubmit="saveEvaluation(event)" class="space-y-3.5">
+                <div>
+                  <label for="eval-date" class="block text-xs font-semibold mb-1">Tanggal</label>
+                  <input type="date" id="eval-date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Energi Kognitif (1–5)</label>
+                  <div class="flex gap-1.5" id="eval-energy-btns">
+                    <button type="button" data-val="1" class="eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border transition">1</button>
+                    <button type="button" data-val="2" class="eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border transition">2</button>
+                    <button type="button" data-val="3" class="eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border transition">3</button>
+                    <button type="button" data-val="4" class="eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border transition">4</button>
+                    <button type="button" data-val="5" class="eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border transition">5</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="eval-hunger" class="block text-xs font-semibold mb-1">Stabilitas Rasa Lapar</label>
+                  <select id="eval-hunger" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm">
+                    <option value="Stabil">Stabil</option>
+                    <option value="Sedikit Lapar">Sedikit Lapar</option>
+                    <option value="Lapar Gemetar">Lapar Gemetar</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Kualitas Tidur (1–5)</label>
+                    <div class="flex gap-1" id="eval-sleep-btns">
+                      <button type="button" data-val="1" class="eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border transition">1</button>
+                      <button type="button" data-val="2" class="eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border transition">2</button>
+                      <button type="button" data-val="3" class="eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border transition">3</button>
+                      <button type="button" data-val="4" class="eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border transition">4</button>
+                      <button type="button" data-val="5" class="eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border transition">5</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="eval-sleep-hours" class="block text-xs font-semibold mb-1">Durasi Tidur (jam)</label>
+                    <input type="number" step="0.5" min="1" max="14" id="eval-sleep-hours" value="6.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5">Keluhan (boleh pilih lebih dari satu)</label>
+                  <div class="flex flex-wrap gap-1.5" id="eval-symptoms-chips">
+                    <button type="button" data-sym="Tidak ada" class="sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition">Tidak ada</button>
+                    <button type="button" data-sym="Pusing ringan" class="sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition">Pusing ringan</button>
+                    <button type="button" data-sym="Lemas" class="sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition">Lemas</button>
+                    <button type="button" data-sym="Gangguan lambung" class="sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition">Gangguan lambung</button>
+                    <button type="button" data-sym="Sulit tidur" class="sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition">Sulit tidur</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="eval-note" class="block text-xs font-semibold mb-1">Catatan Harian</label>
+                  <textarea id="eval-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-[#0B1210] text-sm" placeholder="Refleksi fokus, rasa lapar, atau menu hari ini..."></textarea>
+                </div>
+                <!-- Kotak Rekomendasi Adaptif Otomatis -->
+                <div id="eval-adaptive-box" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 space-y-1"></div>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition">Simpan Evaluasi</button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">Tren Energi Kognitif & Kualitas Tidur</h3>
+                <div class="relative h-56 w-full">
+                  <canvas id="eval-trend-chart"></canvas>
+                </div>
+              </div>
+              <div class="bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl p-5 shadow-sm overflow-hidden">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">Riwayat Evaluasi</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-emerald-200/70">
+                        <th class="py-2 pr-3">Tanggal</th>
+                        <th class="py-2 pr-3">Energi</th>
+                        <th class="py-2 pr-3">Tidur</th>
+                        <th class="py-2 pr-3">Lapar</th>
+                        <th class="py-2 pr-3">Keluhan</th>
+                        <th class="py-2">Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="eval-history-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer Edukasi -->
+        <footer class="mt-10 pt-5 border-t border-emerald-900/10 dark:border-emerald-500/15 text-center text-xs text-slate-500 dark:text-emerald-200/60 space-y-1">
+          <p>Panduan pola makan, puasa, dan peregangan ini bersifat edukasi gaya hidup umum dan perlu disesuaikan bila Anda memiliki kondisi medis tertentu.</p>
+          <p class="opacity-75">Disimpan otomatis di perangkat Anda (<em>localStorage</em>) • Acuan waktu shalat wilayah Bandung/Jawa Barat (WIB).</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation Bar Mobile -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111C18]/95 backdrop-blur-md border-t border-emerald-900/10 dark:border-emerald-500/15 grid grid-cols-5 py-1.5 px-1" aria-label="Navigasi Mobile">
+    <button data-tab="dasbor" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Dasbor</span>
+    </button>
+    <button data-tab="peta" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Peta</span>
+    </button>
+    <button data-tab="jadwal" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>
+      <span>Jadwal</span>
+    </button>
+    <button data-tab="peregangan" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l4 1 3 1 3-1 4-1m-7 2v5l-3 4m3-4l3 4"/></svg>
+      <span>Regang</span>
+    </button>
+    <button data-tab="nutrisi" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <span>Nutrisi</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // KONSTANTA & DATA STATIS
+    // =========================================================================
+    const STORAGE_KEY = 'autofagi_ramadhan_1448_v1';
+    const RAMADHAN_START_ISO = '2027-02-08T00:00:00+07:00'; // Estimasi 1 Ramadhan 1448 H
+
+    const PHASES_DATA = [
+      {
+        id: 'fase1',
+        title: 'Fase 1: Adaptasi Awal',
+        range: 'Sen, 28 Des 2026 – Min, 10 Jan 2027 (2 Pekan)',
+        start: '2026-12-28',
+        end: '2027-01-10',
+        target: '12–14 jam puasa malam harian',
+        focus: 'Detoks gula & ngemil malam, stop kalori maks. 20.00, sahur tinggi protein/lemak sehat tanpa nasi putih, sarapan hari non-shaum 08.00–10.00.',
+        momentum: 'Kick-off Senin 28 Des, Kamis 31 Des, Senin–Kamis rutin.'
+      },
+      {
+        id: 'fase2',
+        title: 'Fase 2: Aktivasi Autofagi',
+        range: 'Sen, 11 Jan – Min, 24 Jan 2027 (2 Pekan)',
+        start: '2027-01-11',
+        end: '2027-01-24',
+        target: '16 jam (Pola 16:8)',
+        focus: 'Stabilitas insulin, makan pertama hari non-shaum 12.00 siang, tutup 20.00; pagi hanya air putih/kopi hitam tawar/teh hijau tawar.',
+        momentum: "Bulan Sya'ban (~9 Jan 2027), Senin–Kamis, dan Puasa Ayyamul Bidh Sya'ban (sekitar 21–23 Jan 2027 / 13–15 Sya'ban)."
+      },
+      {
+        id: 'fase3',
+        title: 'Fase 3: Akselerasi & Simulasi Ramadhan',
+        range: 'Sen, 25 Jan – Min, 7 Feb 2027 (2 Pekan)',
+        start: '2027-01-25',
+        end: '2027-02-07',
+        target: '16–18 jam & Simulasi (~13,5j shaum + 7,5j malam)',
+        focus: '25–31 Jan tambah jalan santai/peregangan 20–30 menit pra-makan/pra-Maghrib; 1–7 Feb simulasi makan 2x sehari (sahur 03.30–04.15, berbuka 18.00, selesai makan 20.00); jeda puasa sunnah 1–2 hari menjelang Ramadhan (sekitar 7–8 Feb).',
+        momentum: 'Simulasi penuh ritme Ramadhan menuju 1 Ramadhan 1448 H.'
+      }
+    ];
+
+    const RAMADHAN_WEEKS = [
+      { id: 'r1', week: 'Pekan 1', title: 'Adaptasi Gula & Hidrasi', desc: 'Hilangkan sirup/teh manis saat berbuka dan sahur. Penuhi target air putih & sejumput elektrolit.' },
+      { id: 'r2', week: 'Pekan 2', title: 'Pengaturan Jam Malam', desc: 'Disiplin menghentikan seluruh makanan padat maksimal pukul 20.00 atau 20.30 WIB.' },
+      { id: 'r3', week: 'Pekan 3', title: 'Optimasi Sahur Rendah Karbohidrat', desc: 'Ganti nasi putih saat sahur sepenuhnya dengan protein, lemak sehat, dan sayuran berserat.' },
+      { id: 'r4', week: 'Pekan 4', title: 'Akselerasi Aktivitas Pra-Maghrib', desc: 'Tambahkan jalan santai atau peregangan ringan 30–45 menit sebelum Maghrib (Golden Hour).' }
+    ];
+
+    const SCHEDULE_TEMPLATES = {
+      ahad27: [
+        { time: '18:00–18:15', label: 'Shalat Maghrib', cat: 'Ibadah' },
+        { time: '18:15–19:30', label: 'Makan Malam Utama (protein, sayuran hijau, karbo kompleks moderat)', cat: 'Makan/Minum' },
+        { time: '19:30–19:50', label: 'Shalat Isya', cat: 'Ibadah' },
+        { time: '19:50–20:00', label: 'Penutupan Jendela Makan (batas akhir kalori pukul 20.00, sikat gigi)', cat: 'Makan/Minum' },
+        { time: '20:00–21:30', label: 'Waktu Santai / Siapkan bahan sahur (hanya air putih/teh herbal tawar)', cat: 'Aktivitas' },
+        { time: '21:30–03:30', label: 'Tidur Malam (6 jam, fase awal overnight fast)', cat: 'Istirahat' }
+      ],
+      senin28: [
+        { time: '03:30–03:40', label: 'Bangun Tidur & Tahajud (+1 gelas air hangat)', cat: 'Ibadah' },
+        { time: '03:40–04:05', label: 'Makan Sahur Rendah Insulin (2–3 telur, ½ alpukat, tumis sayur, tanpa nasi putih/tepung/gula, 1–2 gelas air + sejumput garam laut)', cat: 'Makan/Minum' },
+        { time: '04:05–04:15', label: 'Waktu Imsak & Persiapan (bersihkan gigi)', cat: 'Aktivitas' },
+        { time: '04:15–04:35', label: 'Shalat Subuh (hindari langsung tidur setelah shalat)', cat: 'Ibadah' },
+        { time: '04:35–11:50', label: 'Aktivitas Pagi (penggunaan cadangan glikogen hati)', cat: 'Aktivitas' },
+        { time: '11:50–12:15', label: 'Shalat Dzuhur', cat: 'Ibadah' },
+        { time: '12:15–13:00', label: 'Istirahat Siang / Power Nap (20–30 menit)', cat: 'Istirahat' },
+        { time: '13:00–15:15', label: 'Aktivitas Siang (aktivasi awal autofagi)', cat: 'Aktivitas' },
+        { time: '15:15–15:35', label: 'Shalat Ashar', cat: 'Ibadah' },
+        { time: '16:30–17:15', label: 'Aktivitas Fisik Ringan / Peregangan (20–30 menit)', cat: 'Aktivitas' },
+        { time: '17:15–18:00', label: 'Istirahat & Persiapan Berbuka', cat: 'Istirahat' },
+        { time: '18:00–18:10', label: 'Berbuka Gentle Re-feeding (1–2 gelas air putih + 1–3 kurma)', cat: 'Makan/Minum' },
+        { time: '18:10–18:30', label: 'Shalat Maghrib (jeda 15–20 menit sebelum makan utama)', cat: 'Ibadah' },
+        { time: '18:30–19:30', label: 'Makan Utama & Hidrasi (protein, sayuran besar, karbo kompleks moderat)', cat: 'Makan/Minum' },
+        { time: '19:30–19:55', label: 'Shalat Isya', cat: 'Ibadah' },
+        { time: '19:55–20:00', label: 'Tutup Jendela Makan (stop kalori pukul 20.00)', cat: 'Makan/Minum' },
+        { time: '21:30–04:00', label: 'Tidur Malam (6,5 jam)', cat: 'Istirahat' }
+      ],
+      nonshaum_fase1: [
+        { time: '04:15–04:40', label: 'Shalat Subuh & Hidrasi Air Putih (+ sejumput garam laut opsional)', cat: 'Ibadah' },
+        { time: '04:40–08:00', label: 'Aktivitas Pagi (hanya air putih / kopi hitam / teh hijau tawar)', cat: 'Aktivitas' },
+        { time: '08:00–10:00', label: 'Sarapan Pertama Rendah Gula (protein, lemak sehat, serat)', cat: 'Makan/Minum' },
+        { time: '11:50–12:15', label: 'Shalat Dzuhur', cat: 'Ibadah' },
+        { time: '12:15–13:15', label: 'Makan Siang Seimbang & Istirahat Singkat', cat: 'Makan/Minum' },
+        { time: '15:15–15:35', label: 'Shalat Ashar', cat: 'Ibadah' },
+        { time: '16:30–17:00', label: 'Peregangan Ringan 10 Menit / Jalan Santai', cat: 'Aktivitas' },
+        { time: '18:00–18:20', label: 'Shalat Maghrib', cat: 'Ibadah' },
+        { time: '18:20–19:30', label: 'Makan Malam Utama (protein + sayuran hijau)', cat: 'Makan/Minum' },
+        { time: '19:30–20:00', label: 'Shalat Isya & Tutup Jendela Makan (stop kalori pukul 20.00)', cat: 'Ibadah' },
+        { time: '21:30–04:15', label: 'Tidur Malam (fase puasa malam 12 jam)', cat: 'Istirahat' }
+      ],
+      nonshaum_fase2: [
+        { time: '04:15–04:40', label: 'Shalat Subuh & Hidrasi Air Putih (+ sejumput garam laut opsional)', cat: 'Ibadah' },
+        { time: '04:40–11:50', label: 'Puasa Pagi 16:8 (hanya air putih / kopi hitam / teh hijau tawar)', cat: 'Aktivitas' },
+        { time: '11:50–12:00', label: 'Shalat Dzuhur', cat: 'Ibadah' },
+        { time: '12:00–13:00', label: 'Makan Pertama (protein tinggi, lemak sehat, serat)', cat: 'Makan/Minum' },
+        { time: '15:15–15:35', label: 'Shalat Ashar', cat: 'Ibadah' },
+        { time: '16:30–17:00', label: 'Peregangan Ringan 10 Menit / Jalan Santai', cat: 'Aktivitas' },
+        { time: '18:00–18:20', label: 'Shalat Maghrib', cat: 'Ibadah' },
+        { time: '18:20–19:30', label: 'Makan Malam Utama & Hidrasi Bertahap', cat: 'Makan/Minum' },
+        { time: '19:30–20:00', label: 'Shalat Isya & Tutup Jendela Makan (stop kalori pukul 20.00)', cat: 'Ibadah' },
+        { time: '21:30–04:15', label: 'Tidur Malam (fase puasa malam menuju 16 jam)', cat: 'Istirahat' }
+      ],
+      ramadhan: [
+        { time: '03:30–04:15', label: 'Sahur Rendah Insulin (protein, lemak sehat, serat, air + sea salt)', cat: 'Makan/Minum' },
+        { time: '04:15–04:35', label: 'Shalat Subuh (hindari langsung tidur)', cat: 'Ibadah' },
+        { time: '04:35–11:50', label: 'Transisi Glikogen & Aktivitas Pagi', cat: 'Aktivitas' },
+        { time: '11:50–12:15', label: 'Shalat Dzuhur & Istirahat Singkat', cat: 'Ibadah' },
+        { time: '12:15–15:15', label: 'Aktivasi Awal Autofagi (AMPK & ketosis ringan)', cat: 'Aktivitas' },
+        { time: '15:15–15:35', label: 'Shalat Ashar', cat: 'Ibadah' },
+        { time: '16:30–17:30', label: 'Golden Hour: Jalan Santai / Peregangan Ringan', cat: 'Aktivitas' },
+        { time: '18:00–18:30', label: 'Gentle Re-feeding (air putih, 1–3 kurma) & Shalat Maghrib', cat: 'Ibadah' },
+        { time: '18:30–19:30', label: 'Makan Utama & Hidrasi Bertahap', cat: 'Makan/Minum' },
+        { time: '19:30–20:00', label: 'Shalat Isya / Persiapan Tarawih & Tutup Jendela Makan (20.00)', cat: 'Ibadah' },
+        { time: '20:00–03:30', label: 'Overnight Fast (~7,5 jam) & Tidur Malam', cat: 'Istirahat' }
+      ]
+    };
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'c1', text: 'Tutup makan malam maksimal pukul 20.00', cat: 'Minggu Malam (27 Des)', done: false },
+      { id: 'c2', text: 'Siapkan bahan sahur tinggi protein (telur, ikan/ayam, sayuran hijau, alpukat)', cat: 'Minggu Malam (27 Des)', done: false },
+      { id: 'c3', text: 'Makan sahur tanpa nasi putih, tepung, dan minuman manis (~03.45 WIB)', cat: 'Senin Sahur (28 Des)', done: false },
+      { id: 'c4', text: 'Minum 2 gelas air putih dengan sejumput garam laut (elektrolit)', cat: 'Senin Sahur (28 Des)', done: false },
+      { id: 'c5', text: 'Batalkan puasa dengan air putih dan 1–3 kurma (~18.00 WIB)', cat: 'Senin Berbuka (28 Des)', done: false },
+      { id: 'c6', text: 'Beri jeda shalat Maghrib 15–20 menit sebelum makan utama', cat: 'Senin Berbuka (28 Des)', done: false },
+      { id: 'c7', text: 'Selesaikan makan utama dan tutup jendela makan pukul 20.00 WIB', cat: 'Senin Berbuka (28 Des)', done: false }
+    ];
+
+    const DEFAULT_SHOPPING = [
+      { id: 's1', text: 'Telur', done: false },
+      { id: 's2', text: 'Alpukat', done: false },
+      { id: 's3', text: 'Bayam / brokoli', done: false },
+      { id: 's4', text: 'Dada ayam / ikan', done: false },
+      { id: 's5', text: 'Tempe / tahu', done: false },
+      { id: 's6', text: 'Greek yogurt plain', done: false },
+      { id: 's7', text: 'Kacang almond / walnut', done: false },
+      { id: 's8', text: 'Chia seeds', done: false },
+      { id: 's9', text: 'Kurma', done: false },
+      { id: 's10', text: 'Nasi merah / ubi', done: false },
+      { id: 's11', text: 'Garam laut (sea salt)', done: false },
+      { id: 's12', text: 'Teh hijau / kopi hitam tawar', done: false },
+      { id: 's13', text: 'Buah apel / pir / beri', done: false }
+    ];
+
+    const STRETCHES = [
+      {
+        id: 1, name: 'Peregangan Leher (Neck Stretch)', duration: 60, bilateral: true,
+        leftLabel: 'Sisi Kanan (0–30 dtk)', rightLabel: 'Sisi Kiri (30–60 dtk)',
+        desc: '20–30 detik miring ke kanan, 20–30 detik ke kiri, opsional 15 detik tundukkan dagu ke dada.'
+      },
+      {
+        id: 2, name: 'Putaran Bahu & Chest Opener', duration: 90, bilateral: false,
+        desc: '10x putar bahu ke belakang, 10x ke depan, lalu kaitkan jari tangan di belakang punggung selama 30 detik.'
+      },
+      {
+        id: 3, name: 'Peregangan Bahu Menyilang (Cross-Body)', duration: 60, bilateral: true,
+        leftLabel: 'Lengan Kanan Menyilang', rightLabel: 'Lengan Kiri Menyilang',
+        desc: '30 detik lengan kanan menyilang ke kiri, 30 detik lengan kiri menyilang ke kanan. Jangan menekan langsung sendi siku.'
+      },
+      {
+        id: 4, name: 'Peregangan Samping Tubuh (Side Stretch)', duration: 60, bilateral: true,
+        leftLabel: 'Miring ke Kiri', rightLabel: 'Miring ke Kanan',
+        desc: '30 detik angkat lengan kanan & miring ke kiri, lalu 30 detik sisi sebaliknya.'
+      },
+      {
+        id: 5, name: 'Cat-Cow Stretch', duration: 90, bilateral: false,
+        desc: '8–10 siklus napas merangkak perlahan: lengkungkan punggung ke atas (Cat) dan turunkan perut (Cow).'
+      },
+      {
+        id: 6, name: "Child's Pose", duration: 90, bilateral: false,
+        desc: 'Duduk di atas tumit, rentangkan kedua lengan jauh ke depan di matras, bernapas dalam dan rileks.'
+      },
+      {
+        id: 7, name: 'Peregangan Paha Belakang (Hamstring)', duration: 90, bilateral: true,
+        leftLabel: 'Kaki Kanan (0–45 dtk)', rightLabel: 'Kaki Kiri (45–90 dtk)',
+        desc: '45 detik per sisi. Jaga punggung tetap lurus saat membungkuk perlahan dari pinggul.'
+      },
+      {
+        id: 8, name: 'Relaksasi & Pernapasan Penutup', duration: 60, bilateral: false,
+        desc: 'Tarik napas dalam 4 hitungan, tahan sebentar, embuskan perlahan 6 hitungan.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI & LOCALSTORAGE
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        darkMode: false,
+        activeTab: 'dasbor',
+        timer: {
+          active: false,
+          startIso: null,
+          targetHours: 14
+        },
+        water: {}, // keyed by YYYY-MM-DD => { count: 0, seaSalt: false }
+        calendarLogs: {}, // keyed by YYYY-MM-DD => { status, hours, type, stretch, cutoff, note }
+        ramadhanWeeks: { r1: false, r2: false, r3: false, r4: false },
+        schedule: {
+          template: 'senin28',
+          nonShaumMode: 'fase1',
+          checks: {} // keyed by `${template}_${idx}` => boolean
+        },
+        checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+        shopping: JSON.parse(JSON.stringify(DEFAULT_SHOPPING)),
+        evaluations: [], // [{ date, energy, hunger, sleepQuality, sleepHours, symptoms, note }]
+        soundEnabled: true
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* abaikan quota error */ }
+    }
+
+    // Helper tanggal lokal WIB (UTC+7)
+    function getTodayWIBKey() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+      return fmt.format(now); // YYYY-MM-DD
+    }
+
+    function formatIndoDate(dateObj, withDay = true) {
+      const opts = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' };
+      if (withDay) opts.weekday = 'long';
+      return new Intl.DateTimeFormat('id-ID', opts).format(dateObj);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 dark:bg-emerald-800 text-white'
+          : 'bg-[#0F5132] text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all duration-300 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // Custom Confirm Modal
+    let confirmCallback = null;
+    function showConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    document.getElementById('confirm-cancel').onclick = () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    };
+    document.getElementById('confirm-ok').onclick = () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    };
+
+    // =========================================================================
+    // TEMA GELAP / TERANG
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.darkMode) {
+        html.classList.add('dark');
+        document.getElementById('theme-icon-desktop').textContent = '☀️';
+        document.getElementById('theme-label-desktop').textContent = 'Mode Terang';
+        document.getElementById('theme-icon-mobile').textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        document.getElementById('theme-icon-desktop').textContent = '🌙';
+        document.getElementById('theme-label-desktop').textContent = 'Mode Gelap';
+        document.getElementById('theme-icon-mobile').textContent = '🌙';
+      }
+      if (fastingChart) updateFastingChart();
+      if (evalChart) updateEvalChart();
+    }
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#0F5132] text-white shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-emerald-100/75 hover:bg-emerald-50 dark:hover:bg-white/5 transition';
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-[#0F5132] dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 transition'
+          : 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-emerald-200/60 transition';
+      });
+
+      if (tabId === 'dasbor') updateFastingChart();
+      if (tabId === 'nutrisi') updateEvalChart();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // EKSPOR, IMPOR, RESET DATA JSON
+    // =========================================================================
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `autofagi-ramadhan-${getTodayWIBKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data berhasil diekspor ke JSON');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (typeof imported !== 'object' || imported === null) throw new Error('Format tidak valid');
+          state = { ...getDefaultState(), ...imported };
+          saveState();
+          renderAll();
+          showToast('Data JSON berhasil diimpor!');
+        } catch (err) {
+          showToast('Gagal mengimpor: file JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetData() {
+      showConfirm(
+        'Reset Semua Data?',
+        'Seluruh catatan kalender, timer puasa, hidrasi, checklist, dan evaluasi akan dikembalikan ke awal. Tindakan ini tidak dapat dibatalkan.',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = getDefaultState();
+          renderAll();
+          showToast('Seluruh data berhasil direset.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // DASBOR: HEADER, COUNTDOWN, TIMER, HIDRASI, GRAFIK
+    // =========================================================================
+    function getActivePhaseLabel(todayKey) {
+      if (todayKey >= '2027-02-08') return 'Ramadhan 1448 H';
+      if (todayKey >= '2027-01-25') return 'Fase 3: Akselerasi & Simulasi';
+      if (todayKey >= '2027-01-11') return 'Fase 2: Aktivasi Autofagi';
+      if (todayKey >= '2026-12-28') return 'Fase 1: Adaptasi Awal';
+      return 'Persiapan Awal (Ahad 27 Des)';
+    }
+
+    function updateCountdownAndHeader() {
+      const now = new Date();
+      const todayKey = getTodayWIBKey();
+      document.getElementById('dash-date-wib').textContent = `${formatIndoDate(now)} (WIB)`;
+      document.getElementById('dash-phase-badge').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-soft-pulse"></span> ${getActivePhaseLabel(todayKey)}`;
+
+      const target = new Date(RAMADHAN_START_ISO).getTime();
+      const diff = target - now.getTime();
+      if (diff <= 0) {
+        document.getElementById('dash-countdown-live').textContent = 'Selamat Menunaikan Ibadah Ramadhan 1448 H!';
+        document.getElementById('sidebar-countdown').textContent = 'Ramadhan Tiba';
+      } else {
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        document.getElementById('dash-countdown-live').textContent = `${d} hari ${h} jam ${m} menit`;
+        document.getElementById('sidebar-countdown').textContent = `${d} Hari`;
+      }
+    }
+
+    function renderStats() {
+      const logs = state.calendarLogs;
+      const loggedKeys = Object.keys(logs).filter(k => logs[k].status && logs[k].status !== 'belum');
+      const doneKeys = Object.keys(logs).filter(k => logs[k].status === 'selesai');
+      const readiness = Math.min(100, Math.round((doneKeys.length / 42) * 100));
+
+      // Hitung streak mundur dari hari terakhir yang dicatat selesai
+      let streak = 0;
+      const sortedDone = [...doneKeys].sort().reverse();
+      if (sortedDone.length > 0) {
+        streak = 1;
+        for (let i = 0; i < sortedDone.length - 1; i++) {
+          const d1 = new Date(sortedDone[i] + 'T00:00:00');
+          const d2 = new Date(sortedDone[i + 1] + 'T00:00:00');
+          const diffDays = Math.round((d1 - d2) / 86400000);
+          if (diffDays === 1) streak++;
+          else break;
+        }
+      }
+
+      document.getElementById('stat-streak').textContent = streak;
+      document.getElementById('stat-logged').textContent = loggedKeys.length;
+      document.getElementById('stat-readiness').textContent = `${readiness}%`;
+
+      // Checklist & Stretch summary
+      const clDone = state.checklist.filter(i => i.done).length;
+      const clTotal = state.checklist.length || 1;
+      document.getElementById('dash-checklist-count').textContent = `${clDone}/${clTotal} Selesai`;
+      document.getElementById('dash-checklist-bar').style.width = `${Math.round((clDone / clTotal) * 100)}%`;
+
+      const todayLog = logs[getTodayWIBKey()] || {};
+      const stBadge = document.getElementById('dash-stretch-badge');
+      if (todayLog.stretch) {
+        stBadge.textContent = '✓ Selesai';
+        stBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-[#0F5132] dark:text-emerald-300';
+      } else {
+        stBadge.textContent = 'Belum';
+        stBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-emerald-200';
+      }
+    }
+
+    function renderTargetButtons() {
+      document.querySelectorAll('.target-btn').forEach(btn => {
+        const val = parseFloat(btn.dataset.target);
+        const active = state.timer.targetHours === val;
+        btn.className = active
+          ? 'target-btn px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#0F5132] text-white border-[#0F5132] transition'
+          : 'target-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-white/5 text-slate-700 dark:text-emerald-100 hover:border-emerald-500 transition';
+      });
+      document.getElementById('chart-target-label').textContent = `Target: ${state.timer.targetHours} jam`;
+    }
+
+    document.querySelectorAll('.target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.timer.targetHours = parseFloat(btn.dataset.target);
+        saveState();
+        renderTargetButtons();
+        updateTimerUI();
+        updateFastingChart();
+      });
+    });
+
+    function toggleFastTimer() {
+      if (state.timer.active) {
+        showConfirm(
+          'Akhiri Puasa Sekarang?',
+          'Durasi puasa akan dicatat ke kalender hari ini.',
+          () => {
+            const elapsedHours = Math.max(0, (Date.now() - new Date(state.timer.startIso).getTime()) / 3600000);
+            const todayKey = getTodayWIBKey();
+            const existing = state.calendarLogs[todayKey] || {};
+            state.calendarLogs[todayKey] = {
+              ...existing,
+              status: elapsedHours >= state.timer.targetHours ? 'selesai' : 'parsial',
+              hours: Number(elapsedHours.toFixed(1)),
+              type: state.timer.targetHours === 13.5 ? 'shaum' : (existing.type || 'non-shaum')
+            };
+            state.timer.active = false;
+            state.timer.startIso = null;
+            saveState();
+            renderAll();
+            showToast(`Puasa diakhiri (${elapsedHours.toFixed(1)} jam) & disimpan.`);
+          }
+        );
+      } else {
+        state.timer.active = true;
+        state.timer.startIso = new Date().toISOString();
+        saveState();
+        updateTimerUI();
+        showToast('Timer puasa dimulai!');
+      }
+    }
+
+    function setPresetFast(hour, minute) {
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(hour, minute, 0, 0);
+      if (target.getTime() > now.getTime()) {
+        target.setDate(target.getDate() - 1);
+      }
+      state.timer.active = true;
+      state.timer.startIso = target.toISOString();
+      saveState();
+      updateTimerUI();
+      showToast(`Puasa disetel mulai ${String(hour).padStart(2, '0')}.${String(minute).padStart(2, '0')} WIB`);
+    }
+
+    function openManualFastModal() {
+      const input = document.getElementById('manual-fast-input');
+      const d = state.timer.startIso ? new Date(state.timer.startIso) : new Date();
+      const pad = n => String(n).padStart(2, '0');
+      input.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const modal = document.getElementById('manual-fast-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeManualFastModal() {
+      const modal = document.getElementById('manual-fast-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function applyManualFastStart() {
+      const val = document.getElementById('manual-fast-input').value;
+      if (!val) return;
+      state.timer.active = true;
+      state.timer.startIso = new Date(val).toISOString();
+      saveState();
+      closeManualFastModal();
+      updateTimerUI();
+      showToast('Waktu mulai puasa diperbarui.');
+    }
+
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const p = n => String(n).padStart(2, '0');
+      return `${p(h)}:${p(m)}:${p(s)}`;
+    }
+
+    function updateTimerUI() {
+      const ring = document.getElementById('timer-ring-circle');
+      const circ = 2 * Math.PI * 96; // ~603.185
+      const pill = document.getElementById('timer-status-pill');
+      const btn = document.getElementById('btn-toggle-fast');
+
+      if (!state.timer.active || !state.timer.startIso) {
+        ring.style.strokeDashoffset = circ;
+        ring.setAttribute('stroke', '#059669');
+        document.getElementById('timer-elapsed-text').textContent = '00:00:00';
+        document.getElementById('timer-percent-text').textContent = '0% dari target';
+        document.getElementById('timer-remaining-text').textContent = `${state.timer.targetHours}:00:00`;
+        document.getElementById('timer-eta-text').textContent = '--:-- WIB';
+        document.getElementById('metabolic-badge').textContent = 'Siap Mulai';
+        document.getElementById('metabolic-desc').textContent = 'Mulai timer setelah makan malam terakhir atau sahur.';
+        pill.textContent = 'Belum Berjalan';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-emerald-200';
+        btn.textContent = 'Mulai Puasa';
+        btn.className = 'flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-[#0F5132] hover:bg-[#059669] transition shadow-sm';
+        document.querySelectorAll('.zone-pill').forEach(el => {
+          el.className = 'zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-500';
+        });
+        return;
+      }
+
+      const startMs = new Date(state.timer.startIso).getTime();
+      const targetMs = state.timer.targetHours * 3600000;
+      const elapsedMs = Math.max(0, Date.now() - startMs);
+      const elapsedHours = elapsedMs / 3600000;
+      const pct = Math.min(100, (elapsedMs / targetMs) * 100);
+      const offset = circ * (1 - pct / 100);
+
+      ring.style.strokeDashoffset = offset;
+      ring.setAttribute('stroke', elapsedHours >= 14 ? '#D97706' : '#059669');
+      document.getElementById('timer-elapsed-text').textContent = formatHMS(elapsedMs);
+      document.getElementById('timer-percent-text').textContent = `${Math.round(pct)}% dari target`;
+
+      const remMs = Math.max(0, targetMs - elapsedMs);
+      document.getElementById('timer-remaining-text').textContent = remMs === 0 ? 'Target Tercapai!' : formatHMS(remMs);
+
+      const etaDate = new Date(startMs + targetMs);
+      document.getElementById('timer-eta-text').textContent = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit'
+      }).format(etaDate) + ' WIB';
+
+      // Fase Metabolik
+      let zoneIdx = 0, mBadge = '', mDesc = '';
+      if (elapsedHours < 4) {
+        zoneIdx = 0; mBadge = '0–4 Jam'; mDesc = 'Pencernaan & Insulin Tinggi';
+      } else if (elapsedHours < 10) {
+        zoneIdx = 1; mBadge = '4–10 Jam'; mDesc = 'Penurunan Glikogen Hati';
+      } else if (elapsedHours < 14) {
+        zoneIdx = 2; mBadge = '10–14 Jam'; mDesc = 'Transisi Pembakaran Lemak (Ketosis Ringan)';
+      } else if (elapsedHours < 16) {
+        zoneIdx = 3; mBadge = '14–16 Jam'; mDesc = 'Aktivasi Awal Autofagi & Jalur AMPK';
+      } else {
+        zoneIdx = 4; mBadge = '16+ Jam'; mDesc = 'Puncak Autofagi & Pembersihan Seluler';
+      }
+      document.getElementById('metabolic-badge').textContent = mBadge;
+      document.getElementById('metabolic-desc').textContent = mDesc;
+
+      document.querySelectorAll('.zone-pill').forEach(el => {
+        const z = parseInt(el.dataset.zone, 10);
+        if (z === zoneIdx) {
+          el.className = z >= 3
+            ? 'zone-pill p-1.5 rounded-lg text-center bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 ring-1 ring-amber-500/40'
+            : 'zone-pill p-1.5 rounded-lg text-center bg-emerald-100 dark:bg-emerald-900/40 text-[#0F5132] dark:text-emerald-300 ring-1 ring-emerald-500/40';
+        } else {
+          el.className = 'zone-pill p-1.5 rounded-lg text-center bg-slate-100 dark:bg-white/5 text-slate-400';
+        }
+      });
+
+      pill.textContent = 'Sedang Berpuasa';
+      pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-[#0F5132] dark:text-emerald-300';
+      btn.textContent = 'Akhiri Puasa';
+      btn.className = 'flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm';
+    }
+
+    // Hidrasi
+    function getTodayWater() {
+      const k = getTodayWIBKey();
+      if (!state.water[k]) state.water[k] = { count: 0, seaSalt: false };
+      return state.water[k];
+    }
+    function renderWater() {
+      const w = getTodayWater();
+      document.getElementById('water-count-text').textContent = `${w.count}/8`;
+      document.getElementById('water-ml-text').textContent = `${w.count * 250} ml`;
+      document.getElementById('water-progress-bar').style.width = `${Math.min(100, (w.count / 8) * 100)}%`;
+      document.getElementById('sea-salt-check').checked = !!w.seaSalt;
+    }
+    function changeWater(delta) {
+      const w = getTodayWater();
+      w.count = Math.max(0, Math.min(16, w.count + delta));
+      saveState();
+      renderWater();
+    }
+    function toggleSeaSalt() {
+      const w = getTodayWater();
+      w.seaSalt = document.getElementById('sea-salt-check').checked;
+      saveState();
+    }
+
+    // Chart.js Tren 7 Hari
+    let fastingChart = null;
+    function updateFastingChart() {
+      const ctx = document.getElementById('fasting-trend-chart');
+      if (!ctx) return;
+      const labels = [];
+      const dataHours = [];
+      const targetLine = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        labels.push(new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(d));
+        dataHours.push(state.calendarLogs[key]?.hours || 0);
+        targetLine.push(state.timer.targetHours);
+      }
+
+      const textColor = state.darkMode ? '#A7F3D0' : '#475569';
+      const gridColor = state.darkMode ? 'rgba(255,255,255,0.08)' : 'rgba(15,81,50,0.08)';
+
+      if (fastingChart) fastingChart.destroy();
+      fastingChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Durasi Aktual (jam)',
+              data: dataHours,
+              backgroundColor: state.darkMode ? 'rgba(16, 185, 129, 0.7)' : 'rgba(15, 81, 50, 0.85)',
+              borderRadius: 8
+            },
+            {
+              label: `Target (${state.timer.targetHours} jam)`,
+              data: targetLine,
+              type: 'line',
+              borderColor: '#D97706',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: Math.max(20, state.timer.targetHours + 4), grid: { color: gridColor }, ticks: { color: textColor } },
+            x: { grid: { display: false }, ticks: { color: textColor } }
+          },
+          plugins: {
+            legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: PETA JALAN & KALENDER
+    // =========================================================================
+    function switchRoadmapView(view) {
+      const praView = document.getElementById('roadmap-pra-view');
+      const ramView = document.getElementById('roadmap-ramadhan-view');
+      const btnPra = document.getElementById('btn-rm-pra');
+      const btnRam = document.getElementById('btn-rm-ramadhan');
+      if (view === 'pra') {
+        praView.classList.remove('hidden');
+        ramView.classList.add('hidden');
+        btnPra.className = 'px-4 py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-[#0F5132] text-[#0F5132] dark:text-white shadow-sm';
+        btnRam.className = 'px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-emerald-200';
+      } else {
+        praView.classList.add('hidden');
+        ramView.classList.remove('hidden');
+        btnRam.className = 'px-4 py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-[#0F5132] text-[#0F5132] dark:text-white shadow-sm';
+        btnPra.className = 'px-4 py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-emerald-200';
+      }
+    }
+
+    function renderPhases() {
+      const container = document.getElementById('phases-container');
+      container.innerHTML = PHASES_DATA.map((p, idx) => {
+        // hitung progress tanggal
+        let total = 0, done = 0;
+        let cur = new Date(p.start + 'T00:00:00');
+        const end = new Date(p.end + 'T00:00:00');
+        while (cur <= end) {
+          total++;
+          const k = cur.toISOString().slice(0, 10);
+          if (state.calendarLogs[k]?.status === 'selesai') done++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `
+          <details ${idx === 0 ? 'open' : ''} class="group bg-white dark:bg-[#111C18] border border-emerald-900/10 dark:border-emerald-500/15 rounded-2xl shadow-sm overflow-hidden">
+            <summary class="cursor-pointer p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 list-none">
+              <div>
+                <div class="text-sm sm:text-base font-extrabold text-[#0F5132] dark:text-emerald-300">${p.title}</div>
+                <div class="text-xs text-slate-500 dark:text-emerald-200/70">${p.range} • Target: ${p.target}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-24 h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                  <div class="h-full bg-emerald-500" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-bold tabular-nums">${done}/${total}</span>
+              </div>
+            </summary>
+            <div class="px-5 pb-5 pt-1 text-xs sm:text-sm space-y-2 border-t border-slate-100 dark:border-white/5 text-slate-600 dark:text-emerald-100/80">
+              <p><strong>Fokus:</strong> ${p.focus}</p>
+              <p><strong>Momentum:</strong> ${p.momentum}</p>
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function getDateBadge(key, dayOfWeek) {
+      if (key === '2026-12-27') return { text: 'Persiapan', cls: 'bg-slate-200 text-slate-700 dark:bg-white/15 dark:text-white' };
+      if (key === '2026-12-28') return { text: 'Kick-off', cls: 'bg-emerald-600 text-white' };
+      if (key === '2027-02-08' || key === '2027-02-09') return { text: 'Est. Ramadhan', cls: 'bg-amber-500 text-white' };
+      if (key >= '2027-01-21' && key <= '2027-01-23') return { text: 'Ayyamul Bidh', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' };
+      if (key >= '2027-02-01' && key <= '2027-02-06') return { text: 'Simulasi', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' };
+      if (dayOfWeek === 1 || dayOfWeek === 4) return { text: dayOfWeek === 1 ? 'Senin' : 'Kamis', cls: 'bg-emerald-100 text-[#0F5132] dark:bg-emerald-900/40 dark:text-emerald-300' };
+      return null;
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('calendar-grid');
+      const cur = new Date('2026-12-27T00:00:00');
+      const end = new Date('2027-02-09T00:00:00');
+      const todayKey = getTodayWIBKey();
+      let html = '';
+
+      while (cur <= end) {
+        const key = cur.toISOString().slice(0, 10);
+        const dayOfWeek = cur.getDay();
+        const badge = getDateBadge(key, dayOfWeek);
+        const log = state.calendarLogs[key] || {};
+        const status = log.status || 'belum';
+        const isToday = key === todayKey;
+
+        const statusStyle = status === 'selesai'
+          ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-900/25'
+          : status === 'parsial'
+            ? 'border-amber-400 bg-amber-50/70 dark:bg-amber-900/20'
+            : status === 'terlewat'
+              ? 'border-rose-400 bg-rose-50/70 dark:bg-rose-950/30'
+              : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#111C18]';
+
+        const dayName = new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(cur);
+        const dateLabel = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(cur);
+
+        html += `
+          <button onclick="openCalendarModal('${key}')" class="text-left p-2.5 rounded-xl border ${statusStyle} ${isToday ? 'ring-2 ring-[#0F5132] dark:ring-emerald-400' : ''} hover:shadow-md transition flex flex-col justify-between min-h-[82px]">
+            <div class="flex items-start justify-between gap-1">
+              <div>
+                <div class="text-[10px] font-semibold text-slate-500 dark:text-emerald-200/60">${dayName}</div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">${dateLabel}</div>
+              </div>
+              ${log.hours ? `<span class="text-[10px] font-bold text-[#0F5132] dark:text-emerald-300">${log.hours}j</span>` : ''}
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1">
+              ${badge ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badge.cls}">${badge.text}</span>` : ''}
+              ${log.stretch ? `<span class="text-[10px]" title="Peregangan selesai">🧘</span>` : ''}
+            </div>
+          </button>
+        `;
+        cur.setDate(cur.getDate() + 1);
+      }
+      grid.innerHTML = html;
+    }
+
+    let editingDateKey = null;
+    let editingStatus = 'belum';
+    function openCalendarModal(key) {
+      editingDateKey = key;
+      const d = new Date(key + 'T00:00:00');
+      const badge = getDateBadge(key, d.getDay());
+      const log = state.calendarLogs[key] || {};
+      editingStatus = log.status || 'belum';
+
+      document.getElementById('cal-modal-date').textContent = formatIndoDate(d);
+      const bEl = document.getElementById('cal-modal-badge');
+      bEl.textContent = badge ? badge.text : 'Harian';
+      document.getElementById('cal-modal-hours').value = log.hours || '';
+      document.getElementById('cal-modal-type').value = log.type || ((d.getDay() === 1 || d.getDay() === 4) ? 'shaum' : 'non-shaum');
+      document.getElementById('cal-modal-stretch').checked = !!log.stretch;
+      document.getElementById('cal-modal-cutoff').checked = !!log.cutoff;
+      document.getElementById('cal-modal-note').value = log.note || '';
+      refreshCalStatusButtons();
+
+      const modal = document.getElementById('calendar-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeCalendarModal() {
+      const modal = document.getElementById('calendar-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function refreshCalStatusButtons() {
+      document.querySelectorAll('.cal-status-btn').forEach(btn => {
+        const s = btn.dataset.status;
+        const active = s === editingStatus;
+        btn.className = active
+          ? 'cal-status-btn py-2 px-3 rounded-xl text-xs font-bold border bg-[#0F5132] text-white border-[#0F5132] transition'
+          : 'cal-status-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 transition';
+      });
+    }
+    document.querySelectorAll('.cal-status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editingStatus = btn.dataset.status;
+        refreshCalStatusButtons();
+      });
+    });
+    function saveCalendarModal() {
+      if (!editingDateKey) return;
+      state.calendarLogs[editingDateKey] = {
+        status: editingStatus,
+        hours: parseFloat(document.getElementById('cal-modal-hours').value) || 0,
+        type: document.getElementById('cal-modal-type').value,
+        stretch: document.getElementById('cal-modal-stretch').checked,
+        cutoff: document.getElementById('cal-modal-cutoff').checked,
+        note: document.getElementById('cal-modal-note').value.trim()
+      };
+      saveState();
+      closeCalendarModal();
+      renderCalendarGrid();
+      renderPhases();
+      renderStats();
+      updateFastingChart();
+      showToast('Catatan tanggal berhasil disimpan.');
+    }
+
+    function renderRamadhanWeeks() {
+      const c = document.getElementById('ramadhan-weeks-container');
+      c.innerHTML = RAMADHAN_WEEKS.map(w => {
+        const done = !!state.ramadhanWeeks[w.id];
+        return `
+          <label class="cursor-pointer p-5 rounded-2xl bg-white dark:bg-[#111C18] border ${done ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-emerald-900/10 dark:border-emerald-500/15'} shadow-sm flex items-start gap-3.5 transition">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleRamadhanWeek('${w.id}')" class="mt-1 w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500" />
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">${w.week}</div>
+              <div class="text-base font-bold text-slate-900 dark:text-white mt-0.5">${w.title}</div>
+              <p class="text-xs text-slate-600 dark:text-emerald-100/75 mt-1">${w.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+    function toggleRamadhanWeek(id) {
+      state.ramadhanWeeks[id] = !state.ramadhanWeeks[id];
+      saveState();
+      renderRamadhanWeeks();
+    }
+
+    // =========================================================================
+    // TAB 3: JADWAL & CHECKLIST
+    // =========================================================================
+    function getActiveScheduleItems() {
+      if (state.schedule.template === 'nonshaum') {
+        return state.schedule.nonShaumMode === 'fase2' ? SCHEDULE_TEMPLATES.nonshaum_fase2 : SCHEDULE_TEMPLATES.nonshaum_fase1;
+      }
+      return SCHEDULE_TEMPLATES[state.schedule.template] || SCHEDULE_TEMPLATES.senin28;
+    }
+
+    function isCurrentTimeInRange(rangeStr) {
+      const now = new Date();
+      const parts = rangeStr.replace(/\./g, ':').split(/[–-]/).map(s => s.trim());
+      if (parts.length !== 2) return false;
+      const toMin = str => {
+        const [h, m] = str.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const startMin = toMin(parts[0]);
+      const endMin = toMin(parts[1]);
+      if (endMin < startMin) return curMin >= startMin || curMin <= endMin;
+      return curMin >= startMin && curMin <= endMin;
+    }
+
+    function renderSchedule() {
+      document.querySelectorAll('.tpl-btn').forEach(btn => {
+        const active = btn.dataset.tpl === state.schedule.template;
+        btn.className = active
+          ? 'tpl-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-[#0F5132] text-white border-[#0F5132] transition'
+          : 'tpl-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-emerald-500/25 bg-slate-50 dark:bg-white/5 hover:border-emerald-500 transition';
+      });
+      const sub = document.getElementById('nonshaum-submode');
+      if (state.schedule.template === 'nonshaum') {
+        sub.classList.remove('hidden');
+        document.getElementById('btn-ns-fase1').className = state.schedule.nonShaumMode === 'fase1'
+          ? 'px-3 py-1 rounded-lg font-bold border bg-emerald-600 text-white border-emerald-600'
+          : 'px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-white/15';
+        document.getElementById('btn-ns-fase2').className = state.schedule.nonShaumMode === 'fase2'
+          ? 'px-3 py-1 rounded-lg font-bold border bg-emerald-600 text-white border-emerald-600'
+          : 'px-3 py-1 rounded-lg font-semibold border border-slate-200 dark:border-white/15';
+      } else {
+        sub.classList.add('hidden');
+      }
+
+      const items = getActiveScheduleItems();
+      const keyPrefix = state.schedule.template === 'nonshaum' ? `nonshaum_${state.schedule.nonShaumMode}` : state.schedule.template;
+      const catColor = {
+        'Ibadah': 'bg-emerald-100 text-[#0F5132] dark:bg-emerald-900/40 dark:text-emerald-300',
+        'Makan/Minum': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        'Istirahat': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+        'Aktivitas': 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300'
+      };
+
+      document.getElementById('schedule-list').innerHTML = items.map((item, idx) => {
+        const ckKey = `${keyPrefix}_${idx}`;
+        const checked = !!state.schedule.checks[ckKey];
+        const isNow = isCurrentTimeInRange(item.time);
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${isNow ? 'border-amber-500 bg-amber-50/60 dark:bg-amber-900/20 ring-1 ring-amber-400/40' : 'border-slate-200/80 dark:border-white/10 bg-slate-50/40 dark:bg-white/[0.03]'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScheduleCheck('${ckKey}')" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold tabular-nums text-[#0F5132] dark:text-emerald-300">${item.time} WIB</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${catColor[item.cat] || ''}">${item.cat}</span>
+                ${isNow ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">Berlangsung</span>' : ''}
+              </div>
+              <div class="text-sm mt-1 ${checked ? 'line-through opacity-55' : 'text-slate-800 dark:text-emerald-50'}">${item.label}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tpl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.schedule.template = btn.dataset.tpl;
+        saveState();
+        renderSchedule();
+      });
+    });
+    function setNonShaumMode(mode) {
+      state.schedule.nonShaumMode = mode;
+      saveState();
+      renderSchedule();
+    }
+    function toggleScheduleCheck(key) {
+      state.schedule.checks[key] = !state.schedule.checks[key];
+      saveState();
+      renderSchedule();
+    }
+    function resetScheduleChecks() {
+      showConfirm('Reset Centang Jadwal?', 'Semua centang pada jadwal harian akan dikosongkan.', () => {
+        state.schedule.checks = {};
+        saveState();
+        renderSchedule();
+        showToast('Centang jadwal direset.');
+      });
+    }
+
+    // Checklist Persiapan
+    let activeChecklistFilter = 'Semua';
+    function renderChecklist() {
+      document.querySelectorAll('.cl-filter-btn').forEach(btn => {
+        const active = btn.dataset.cat === activeChecklistFilter;
+        btn.className = active
+          ? 'cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-[#0F5132] text-white border-[#0F5132]'
+          : 'cl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5';
+      });
+
+      const done = state.checklist.filter(i => i.done).length;
+      document.getElementById('checklist-progress-badge').textContent = `${done}/${state.checklist.length} Selesai`;
+
+      const filtered = activeChecklistFilter === 'Semua'
+        ? state.checklist
+        : state.checklist.filter(i => i.cat === activeChecklistFilter);
+
+      document.getElementById('checklist-items-container').innerHTML = filtered.map(item => `
+        <div class="flex items-start gap-3 p-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.03]">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium ${item.done ? 'line-through opacity-50' : ''}">${item.text}</div>
+            <div class="text-[11px] text-slate-500 dark:text-emerald-200/60 mt-0.5">${item.cat}</div>
+          </div>
+          ${item.custom ? `<button onclick="deleteChecklistItem('${item.id}')" class="text-xs text-rose-500 hover:underline">Hapus</button>` : ''}
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500">Tidak ada item pada kategori ini.</p>';
+      renderStats();
+    }
+    document.querySelectorAll('.cl-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChecklistFilter = btn.dataset.cat;
+        renderChecklist();
+      });
+    });
+    function toggleChecklistItem(id) {
+      const it = state.checklist.find(i => i.id === id);
+      if (it) it.done = !it.done;
+      saveState();
+      renderChecklist();
+    }
+    function addCustomChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-checklist-text');
+      const cat = document.getElementById('new-checklist-cat').value;
+      const text = input.value.trim();
+      if (!text) return;
+      state.checklist.push({ id: 'c_' + Date.now(), text, cat, done: false, custom: true });
+      input.value = '';
+      saveState();
+      renderChecklist();
+      showToast('Item checklist ditambahkan.');
+    }
+    function deleteChecklistItem(id) {
+      state.checklist = state.checklist.filter(i => i.id !== id);
+      saveState();
+      renderChecklist();
+    }
+
+    // =========================================================================
+    // TAB 4: PEREGANGAN 10 MENIT & SVG POSTUR
+    // =========================================================================
+    let stretchIdx = 0;
+    let stretchRemaining = STRETCHES[0].duration;
+    let stretchPlaying = false;
+    let stretchInterval = null;
+
+    function playSoftBeep(freq = 528, dur = 0.18) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) { /* abaikan jika diblokir */ }
+    }
+
+    function toggleStretchSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      document.getElementById('btn-stretch-sound').textContent = state.soundEnabled ? '🔊 Suara: Aktif' : '🔇 Suara: Bisu';
+    }
+
+    function getStretchSVG(id, isSecondHalf) {
+      const stroke = 'currentColor';
+      const base = 'w-44 h-44 text-[#0F5132] dark:text-emerald-300';
+      if (id === 1) {
+        // Leher miring kiri/kanan
+        const hx = isSecondHalf ? 90 : 110;
+        const tx = isSecondHalf ? 120 : 80;
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <circle cx="${hx}" cy="52" r="18" />
+          <line x1="100" y1="72" x2="100" y2="140" />
+          <line x1="100" y1="88" x2="68" y2="112" />
+          <line x1="100" y1="88" x2="132" y2="112" />
+          <line x1="100" y1="140" x2="78" y2="185" />
+          <line x1="100" y1="140" x2="122" y2="185" />
+          <path d="M ${hx} 26 Q ${tx} 18 ${isSecondHalf ? 72 : 128} 40" stroke="#D97706" stroke-width="3" />
+        </svg>`;
+      }
+      if (id === 2) {
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <circle cx="100" cy="48" r="17" />
+          <line x1="100" y1="68" x2="100" y2="138" />
+          <path d="M100 84 Q70 96 62 122" />
+          <path d="M100 84 Q130 96 138 122" />
+          <path d="M62 122 Q100 132 138 122" stroke="#D97706" stroke-width="4" />
+          <line x1="100" y1="138" x2="78" y2="186" />
+          <line x1="100" y1="138" x2="122" y2="186" />
+        </svg>`;
+      }
+      if (id === 3) {
+        // Cross-Body Shoulder Stretch simetris kanan & kiri
+        if (!isSecondHalf) {
+          // Lengan kanan menyilang ke kiri
+          return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+            <circle cx="100" cy="48" r="17" />
+            <line x1="100" y1="68" x2="100" y2="138" />
+            <line x1="76" y1="86" x2="124" y2="86" />
+            <line x1="76" y1="86" x2="138" y2="96" stroke="#D97706" stroke-width="6" />
+            <path d="M124 86 L124 114 L108 100" />
+            <line x1="100" y1="138" x2="80" y2="186" />
+            <line x1="100" y1="138" x2="120" y2="186" />
+          </svg>`;
+        } else {
+          // Lengan kiri menyilang ke kanan
+          return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+            <circle cx="100" cy="48" r="17" />
+            <line x1="100" y1="68" x2="100" y2="138" />
+            <line x1="76" y1="86" x2="124" y2="86" />
+            <line x1="124" y1="86" x2="62" y2="96" stroke="#D97706" stroke-width="6" />
+            <path d="M76 86 L76 114 L92 100" />
+            <line x1="100" y1="138" x2="80" y2="186" />
+            <line x1="100" y1="138" x2="120" y2="186" />
+          </svg>`;
+        }
+      }
+      if (id === 4) {
+        const dir = isSecondHalf ? 1 : -1;
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <circle cx="${100 + dir * 20}" cy="50" r="16" />
+          <path d="M100 138 Q${100 + dir * 8} 96 ${100 + dir * 18} 68" />
+          <path d="M${100 + dir * 16} 84 Q${100 + dir * 32} 42 ${100 + dir * 4} 28" stroke="#D97706" stroke-width="5" />
+          <line x1="${100 + dir * 12}" y1="88" x2="${100 - dir * 16}" y2="122" />
+          <line x1="100" y1="138" x2="80" y2="186" />
+          <line x1="100" y1="138" x2="120" y2="186" />
+        </svg>`;
+      }
+      if (id === 5) {
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <line x1="25" y1="160" x2="175" y2="160" stroke-opacity="0.25" stroke-width="3" />
+          <circle cx="52" cy="96" r="13" />
+          <path d="M66 104 Q102 68 140 104" stroke="#D97706" stroke-width="6" />
+          <line x1="68" y1="106" x2="68" y2="158" />
+          <line x1="138" y1="106" x2="138" y2="158" />
+        </svg>`;
+      }
+      if (id === 6) {
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <line x1="20" y1="158" x2="180" y2="158" stroke-opacity="0.25" stroke-width="3" />
+          <circle cx="84" cy="134" r="13" />
+          <path d="M150 132 Q122 106 94 126" stroke="#D97706" stroke-width="6" />
+          <line x1="92" y1="134" x2="36" y2="154" />
+          <path d="M150 132 L134 156 L166 156" />
+        </svg>`;
+      }
+      if (id === 7) {
+        return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+          <line x1="20" y1="156" x2="180" y2="156" stroke-opacity="0.25" stroke-width="3" />
+          <circle cx="118" cy="96" r="14" />
+          <line x1="72" y1="152" x2="108" y2="108" />
+          <line x1="72" y1="152" x2="154" y2="152" />
+          <line x1="104" y1="112" x2="150" y2="146" stroke="#D97706" stroke-width="5" />
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 200 200" class="${base}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round">
+        <line x1="20" y1="142" x2="180" y2="142" stroke-opacity="0.25" stroke-width="3" />
+        <circle cx="48" cy="122" r="14" />
+        <line x1="64" y1="132" x2="128" y2="132" />
+        <line x1="128" y1="132" x2="170" y2="132" />
+        <circle cx="100" cy="70" r="24" stroke="#D97706" stroke-width="3" stroke-dasharray="6 6" />
+      </svg>`;
+    }
+
+    function renderStretchUI() {
+      const s = STRETCHES[stretchIdx];
+      const elapsedInStep = s.duration - stretchRemaining;
+      const isSecondHalf = s.bilateral && stretchRemaining <= s.duration / 2;
+
+      document.getElementById('stretch-step-label').textContent = `Gerakan ${stretchIdx + 1} dari ${STRETCHES.length}`;
+      document.getElementById('stretch-current-title').textContent = s.name;
+      document.getElementById('stretch-current-desc').textContent = s.desc;
+
+      const sideEl = document.getElementById('stretch-side-indicator');
+      if (s.bilateral) {
+        sideEl.classList.remove('hidden');
+        sideEl.textContent = isSecondHalf ? s.rightLabel : s.leftLabel;
+      } else {
+        sideEl.classList.add('hidden');
+      }
+
+      document.getElementById('stretch-svg-container').innerHTML = getStretchSVG(s.id, isSecondHalf);
+      const m = Math.floor(stretchRemaining / 60);
+      const sec = stretchRemaining % 60;
+      document.getElementById('stretch-timer-display').textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+      let totalElapsed = elapsedInStep;
+      for (let i = 0; i < stretchIdx; i++) totalElapsed += STRETCHES[i].duration;
+      const tm = Math.floor(totalElapsed / 60), ts = totalElapsed % 60;
+      document.getElementById('stretch-total-time').textContent = `Total: ${String(tm).padStart(2, '0')}:${String(ts).padStart(2, '0')} / 10:00`;
+      document.getElementById('stretch-total-bar').style.width = `${(totalElapsed / 600) * 100}%`;
+
+      document.getElementById('btn-stretch-play').textContent = stretchPlaying ? '⏸ Jeda' : '▶ Putar';
+      document.getElementById('btn-stretch-sound').textContent = state.soundEnabled ? '🔊 Suara: Aktif' : '🔇 Suara: Bisu';
+
+      document.getElementById('stretch-playlist').innerHTML = STRETCHES.map((item, i) => `
+        <button onclick="jumpStretch(${i})" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${i === stretchIdx ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30' : 'border-slate-200/80 dark:border-white/10 hover:border-emerald-400'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${i === stretchIdx ? 'bg-[#0F5132] text-white' : 'bg-slate-100 dark:bg-white/10'}">${i + 1}</span>
+            <span class="text-xs sm:text-sm font-semibold truncate">${item.name}</span>
+          </div>
+          <span class="text-xs font-bold text-slate-500 shrink-0">${item.duration} dtk</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleStretchPlay() {
+      stretchPlaying = !stretchPlaying;
+      if (stretchPlaying) {
+        playSoftBeep(528, 0.12);
+        stretchInterval = setInterval(() => {
+          const s = STRETCHES[stretchIdx];
+          stretchRemaining--;
+          if (s.bilateral && stretchRemaining === Math.floor(s.duration / 2)) {
+            playSoftBeep(660, 0.22);
+            showToast('Ganti sisi!', 'info');
+          }
+          if (stretchRemaining <= 0) {
+            playSoftBeep(440, 0.25);
+            if (stretchIdx < STRETCHES.length - 1) {
+              stretchIdx++;
+              stretchRemaining = STRETCHES[stretchIdx].duration;
+            } else {
+              clearInterval(stretchInterval);
+              stretchPlaying = false;
+              stretchRemaining = 0;
+              showToast('Sesi peregangan 10 menit selesai! Alhamdulillah.');
+            }
+          }
+          renderStretchUI();
+        }, 1000);
+      } else {
+        clearInterval(stretchInterval);
+      }
+      renderStretchUI();
+    }
+    function prevStretch() {
+      if (stretchIdx > 0) stretchIdx--;
+      stretchRemaining = STRETCHES[stretchIdx].duration;
+      renderStretchUI();
+    }
+    function nextStretch() {
+      if (stretchIdx < STRETCHES.length - 1) stretchIdx++;
+      stretchRemaining = STRETCHES[stretchIdx].duration;
+      renderStretchUI();
+    }
+    function repeatStretch() {
+      stretchRemaining = STRETCHES[stretchIdx].duration;
+      renderStretchUI();
+    }
+    function jumpStretch(idx) {
+      stretchIdx = idx;
+      stretchRemaining = STRETCHES[idx].duration;
+      renderStretchUI();
+    }
+    function resetStretchSession() {
+      clearInterval(stretchInterval);
+      stretchPlaying = false;
+      stretchIdx = 0;
+      stretchRemaining = STRETCHES[0].duration;
+      renderStretchUI();
+    }
+    function markStretchDoneToday() {
+      const k = getTodayWIBKey();
+      state.calendarLogs[k] = { ...(state.calendarLogs[k] || {}), stretch: true };
+      saveState();
+      renderStats();
+      renderCalendarGrid();
+      showToast('Peregangan hari ini ditandai selesai!');
+    }
+
+    // =========================================================================
+    // TAB 5: BELANJA & EVALUASI HARIAN
+    // =========================================================================
+    function renderShopping() {
+      const done = state.shopping.filter(i => i.done).length;
+      document.getElementById('shopping-count-badge').textContent = `${done}/${state.shopping.length}`;
+      document.getElementById('shopping-list-grid').innerHTML = state.shopping.map(item => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.03] cursor-pointer">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShopping('${item.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs sm:text-sm ${item.done ? 'line-through opacity-50' : ''}">${item.text}</span>
+        </label>
+      `).join('');
+    }
+    function toggleShopping(id) {
+      const it = state.shopping.find(i => i.id === id);
+      if (it) it.done = !it.done;
+      saveState();
+      renderShopping();
+    }
+    function addShoppingItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-shopping-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.shopping.push({ id: 's_' + Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderShopping();
+      showToast('Bahan belanja ditambahkan.');
+    }
+
+    // Evaluasi Harian
+    let evalEnergy = 4, evalSleepQ = 4, evalSymptoms = ['Tidak ada'];
+    function renderEvalControls() {
+      document.getElementById('eval-date').value = getTodayWIBKey();
+      document.querySelectorAll('.eval-rate-e').forEach(b => {
+        const active = Number(b.dataset.val) === evalEnergy;
+        b.className = active
+          ? 'eval-rate-e flex-1 py-2 rounded-xl text-xs font-bold border bg-[#0F5132] text-white border-[#0F5132]'
+          : 'eval-rate-e flex-1 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/15';
+      });
+      document.querySelectorAll('.eval-rate-s').forEach(b => {
+        const active = Number(b.dataset.val) === evalSleepQ;
+        b.className = active
+          ? 'eval-rate-s flex-1 py-2 rounded-lg text-xs font-bold border bg-emerald-600 text-white border-emerald-600'
+          : 'eval-rate-s flex-1 py-2 rounded-lg text-xs font-semibold border border-slate-200 dark:border-white/15';
+      });
+      document.querySelectorAll('.sym-chip').forEach(b => {
+        const active = evalSymptoms.includes(b.dataset.sym);
+        b.className = active
+          ? 'sym-chip px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-500 text-white border-amber-500'
+          : 'sym-chip px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 dark:border-white/15';
+      });
+      updateAdaptiveTips();
+    }
+
+    function updateAdaptiveTips() {
+      const box = document.getElementById('eval-adaptive-box');
+      const tips = [];
+      if (evalSymptoms.includes('Pusing ringan') || evalSymptoms.includes('Lemas')) {
+        tips.push('Kemungkinan reaksi transisi gula/elektrolit. Tambahkan sejumput garam laut (sea salt) di air sahur/pagi, cukupi hidrasi, serta pertimbangkan menambah porsi karbohidrat kompleks (oatmeal/ubi) saat sahur atau tahan durasi 14–15 jam dulu.');
+      }
+      if (evalSymptoms.includes('Gangguan lambung')) {
+        tips.push('Hindari kopi saat perut kosong, hindari tidur langsung setelah shalat Subuh, dan evaluasi bersama dokter bila keluhan berlanjut.');
+      }
+      if (tips.length > 0) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="font-bold">💡 Rekomendasi Adaptif:</div>` + tips.map(t => `<p>${t}</p>`).join('');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('.eval-rate-e').forEach(b => b.addEventListener('click', () => { evalEnergy = Number(b.dataset.val); renderEvalControls(); }));
+    document.querySelectorAll('.eval-rate-s').forEach(b => b.addEventListener('click', () => { evalSleepQ = Number(b.dataset.val); renderEvalControls(); }));
+    document.querySelectorAll('.sym-chip').forEach(b => b.addEventListener('click', () => {
+      const sym = b.dataset.sym;
+      if (sym === 'Tidak ada') {
+        evalSymptoms = ['Tidak ada'];
+      } else {
+        evalSymptoms = evalSymptoms.filter(x => x !== 'Tidak ada');
+        if (evalSymptoms.includes(sym)) evalSymptoms = evalSymptoms.filter(x => x !== sym);
+        else evalSymptoms.push(sym);
+        if (evalSymptoms.length === 0) evalSymptoms = ['Tidak ada'];
+      }
+      renderEvalControls();
+    }));
+
+    function saveEvaluation(e) {
+      e.preventDefault();
+      const date = document.getElementById('eval-date').value;
+      const entry = {
+        date,
+        energy: evalEnergy,
+        hunger: document.getElementById('eval-hunger').value,
+        sleepQuality: evalSleepQ,
+        sleepHours: parseFloat(document.getElementById('eval-sleep-hours').value) || 0,
+        symptoms: [...evalSymptoms],
+        note: document.getElementById('eval-note').value.trim()
+      };
+      const idx = state.evaluations.findIndex(x => x.date === date);
+      if (idx >= 0) state.evaluations[idx] = entry;
+      else state.evaluations.push(entry);
+      state.evaluations.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      renderEvalHistory();
+      updateEvalChart();
+      document.getElementById('eval-note').value = '';
+      showToast('Evaluasi harian tersimpan.');
+    }
+
+    function renderEvalHistory() {
+      const tbody = document.getElementById('eval-history-tbody');
+      const rows = [...state.evaluations].reverse();
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada evaluasi tercatat.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-3 font-semibold whitespace-nowrap">${r.date}</td>
+          <td class="py-2 pr-3">${r.energy}/5</td>
+          <td class="py-2 pr-3">${r.sleepQuality}/5 (${r.sleepHours}j)</td>
+          <td class="py-2 pr-3">${r.hunger}</td>
+          <td class="py-2 pr-3">${(r.symptoms || []).join(', ')}</td>
+          <td class="py-2 max-w-[160px] truncate">${r.note || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    let evalChart = null;
+    function updateEvalChart() {
+      const ctx = document.getElementById('eval-trend-chart');
+      if (!ctx) return;
+      const last = state.evaluations.slice(-7);
+      const labels = last.length ? last.map(x => x.date.slice(5)) : ['Belum ada'];
+      const eData = last.length ? last.map(x => x.energy) : [0];
+      const sData = last.length ? last.map(x => x.sleepQuality) : [0];
+      const textColor = state.darkMode ? '#A7F3D0' : '#475569';
+      const gridColor = state.darkMode ? 'rgba(255,255,255,0.08)' : 'rgba(15,81,50,0.08)';
+
+      if (evalChart) evalChart.destroy();
+      evalChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Energi Kognitif', data: eData, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.15)', tension: 0.3, fill: true },
+            { label: 'Kualitas Tidur', data: sData, borderColor: '#D97706', backgroundColor: 'rgba(217,119,6,0.1)', tension: 0.3, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 5, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1 } },
+            x: { grid: { display: false }, ticks: { color: textColor } }
+          },
+          plugins: { legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11 } } } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // INISIALISASI
+    // =========================================================================
+    function renderAll() {
+      applyTheme();
+      updateCountdownAndHeader();
+      renderTargetButtons();
+      updateTimerUI();
+      renderWater();
+      renderStats();
+      renderPhases();
+      renderCalendarGrid();
+      renderRamadhanWeeks();
+      renderSchedule();
+      renderChecklist();
+      renderStretchUI();
+      renderShopping();
+      renderEvalControls();
+      renderEvalHistory();
+      switchTab(state.activeTab || 'dasbor');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setInterval(() => {
+        updateTimerUI();
+        updateCountdownAndHeader();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
